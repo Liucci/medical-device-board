@@ -374,6 +374,8 @@ def get_current_user(
     }
 
 
+""" 
+#frontendからrefresh tokenを呼ぶことは無い
 @app.post("/refresh-token")
 def refresh_token_route(session_id: str | None = Cookie(default=None),
 ):
@@ -394,7 +396,8 @@ def refresh_token_route(session_id: str | None = Cookie(default=None),
         raise HTTPException(
                             status_code=401,
                             detail=str(e)
-        )
+        ) 
+"""
 
 #招待用コードを作成し、メールを送信する
 @app.post("/create-invite-code")

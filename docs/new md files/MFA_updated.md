@@ -245,22 +245,117 @@ Service Role KeyはBackendのみで使用し、Frontendへ公開しない。
 - HTTPSで通信する。
 - 既存のBackend Session、認証チェック、ログイン後の初期化処理との整合性を保つ。
 
-## 10. 今後確定する仕様
 
-以下は実装前に数値・方式を確定する。
 
-1. OTPの桁数
-2. OTPの有効期限
-3. OTP再送信の間隔
-4. OTPの再送信回数上限
-5. メール送信・認証開始のレート制限
-6. challengeの保存期間と削除タイミング
-7. ログイン連打時の古いchallengeの扱い
 
-※OTPの入力失敗許容回数は、1回の検証でchallengeを消費する方針とする。
+- 既存の users と otp_challenges の2テーブルを使用する。
+- 新規テーブルは作成しない。
+- ユーザー単位の認証失敗回数・ログイン禁止状態は users で管理する。
+- OTP認証情報・再送信回数は otp_challenges で管理する。
+- IPアドレス単位のアクセス制限はCloudflareで管理する。
+- 時刻データはUTCで保存・処理する。
+2. users テーブル
+ユーザー単位の認証失敗回数とログイン禁止ペナルティを管理する。
+追加カラム
+カラム名	データ型	初期値	説明
+otp_try_count	integer	0	OTP認証失敗回数
+otp_lock_until	timestamptz	NULL	ログイン禁止ペナルティの解除日時（UTC）
 
----
+動作要件
+- OTP認証失敗時に otp_try_count を1加算する。
+- OTP認証失敗が3回に達した場合、60分間のログイン禁止とする。
+- OTP再送信上限に達した場合も、同じ60分間のログイン禁止とする。
+- ペナルティ中は初回OTP発行を含めログイン不可とする。
+- ペナルティ発生時は、対象ユーザーの未使用challengeを無効化する。
+- ペナルティ解除後は新しいログインフローを開始できる。
+- ログイン成功時に otp_try_count = 0、otp_lock_until = NULL にリセットする。
+3. otp_challenges テーブル
+OTP認証情報と認証フロー単位の再送信回数を管理する。
+テーブル構造
+カラム名	データ型	初期値	説明
+id	uuid	gen_random_uuid()	challenge_id・主キー
+user_id	uuid	-	対象ユーザーID
+otp_hash	text	-	OTPのハッシュ値
+used	boolean	false	使用済み判定
+expires_at	timestamptz	-	OTP有効期限（UTC）
+created_at	timestamptz	now()	レコード作成日時（UTC）
+resend_count	integer	0	OTP再送信回数
 
+合計7カラム
+再送信時の動作
+再送信時は新しいchallengeを作成し、古いchallengeを使用済みにする。
+操作	challenge	resend_count
+初回発行	A	0
+1回目の再送信	B	1
+2回目の再送信	C	2
+3回目の再送信	D	3
+
+- 同一ユーザーの有効なchallengeが存在する場合は再送信扱いとする。
+- 再送信回数は新しいchallengeに引き継ぐ。
+- flow_id は使用しない。
+- 再送信上限到達時は60分間のログイン禁止ペナルティを設定する。
+4. OTP認証・送信制限
+項目	決定内容
+OTP桁数	6桁
+OTP有効期限	10分
+再送信方法	ユーザーが再送信ボタンを押した場合のみ
+再送信間隔	2秒
+再送信上限	3回
+最大送信数	初回＋再送信3回＝4通
+再送信上限到達時	60分間ログイン禁止
+OTP入力失敗	1回の検証でchallengeを消費
+OTP認証失敗上限	3回
+認証失敗上限到達時	60分間ログイン禁止
+ペナルティ中	初回OTP発行を含めログイン不可
+
+再送信間隔の判定
+- otp_challenges.created_at を利用する。
+- 最後のOTP発行から2秒未満の場合は再送信を拒否する。
+- 2秒経過後は再送信可能とする。
+- 専用カラムの追加は不要。
+5. 時刻管理
+対象	仕様
+DB保存	UTC
+DBデータ型	timestamptz
+Backendでの時刻判定	UTC
+Frontendでの表示	JST（UTC+9）
+OTP有効期限	発行時刻から10分
+再送信間隔	前回発行時刻から2秒
+ペナルティ	発生時刻から60分
+
+時刻の保存・判定はUTCに統一し、画面表示時のみ必要に応じてJSTに変換する。
+6. DB処理・セキュリティ要件
+1. OTPの平文はDBに保存せず、サーバー側の秘密鍵を使用してハッシュ化する。
+2. OTP検証とchallengeの使用済み更新は原子的に実行する。
+3. 再送信時の旧challenge無効化と新challenge作成はトランザクションで実行する。
+4. 同一ユーザーの同時リクエストによる回数制限の超過を防止する。
+5. 同一ユーザーに有効なchallengeが複数存在しないようにする。
+6. ペナルティ発生時は未使用challengeを無効化する。
+7. ペナルティ判定はBackend側で実施する。
+8. OTP認証成功後にSupabase Authのパスワード認証を実行する。
+9. 認証成功後にBackend Sessionを確立する。
+10. パスワード・OTPなどの認証情報をログに出力しない。
+7. 制限管理の責務
+制御対象	管理場所
+OTP認証失敗回数	users.otp_try_count
+60分間のログイン禁止	users.otp_lock_until
+OTP再送信回数	otp_challenges.resend_count
+OTPハッシュ	otp_challenges.otp_hash
+OTP有効期限	otp_challenges.expires_at
+OTP使用済み判定	otp_challenges.used
+IPアドレス単位のアクセス制限	Cloudflare
+
+8. DB変更まとめ
+テーブル	変更内容
+users	2カラム追加
+otp_challenges	1カラム追加
+新規テーブル	なし
+
+9. 今後の検討事項
+- 古いOTP challengeレコードの削除方法
+- OTP送信失敗時のchallengeの扱い
+- 同時リクエスト時の排他制御の具体的な実装方法
+以上をMFAのDB構造・制限仕様の要件定義とします。
 ## 認証フローの最終形
 
 **Login画面でメールアドレス・パスワード入力 → Loginクリック → OTP発行API呼び出しと同時にOTP入力Modal表示 → OTP発行・メール送信 → OTP入力 → email・password・challenge_id・OTPをBackendへ送信 → OTP検証 → Supabase Authパスワード認証 → Backend Session確立 → Dashboard**
