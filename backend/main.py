@@ -344,7 +344,7 @@ def login(
     return {
                 "success": True,
                 "current_user":current_user,
-                "access_token": auth_response.session.access_token,
+                #"access_token": auth_response.session.access_token,
             }
 
 @app.post("/logout")
@@ -370,7 +370,7 @@ def get_current_user(
         "role": session.role,
         "hospital_id": session.hospital_id,
         "hospital_name": session.hospital_name,
-        "access_token": session.access_token,
+       # "access_token": session.access_token,
     }
 
 
