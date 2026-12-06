@@ -1,4 +1,3 @@
-
 from fastapi import Cookie, HTTPException, status
 
 from schemas.session_schemas import BackendSession
@@ -23,7 +22,7 @@ def get_current_session(
 
     session = fetch_session(session_id)
 
-    if session is None:
+    if not isinstance(session, BackendSession):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid session",
@@ -42,7 +41,7 @@ def get_current_session(
         # Refresh後の最新Sessionを取得
         session = fetch_session(session_id)
 
-        if session is None:
+        if not isinstance(session, BackendSession):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid session",

@@ -3,7 +3,7 @@ from users.fetch_users import fetch_users
 from auth.fetch_current_user import fetch_current_user
 from schemas.user_schemas import FetchCurrentUserResponse
 from supabase import Client
-
+#user情報を取得して返すだけ
 def fetch_current_user_transaction(
                                    client:Client,
                                    auth_user_id:str

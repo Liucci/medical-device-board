@@ -12,6 +12,8 @@ type Props = {
   rightContent?: ReactNode
   height?: string
   mobilePosition?: "full" | "bottom" // ★ 追加（デフォルト: "full"）
+  closeOnBackdrop?: boolean
+  closeOnEscape?: boolean
 }
 
 export default function CommonModal({
@@ -23,17 +25,25 @@ export default function CommonModal({
   rightContent,
   height,
   mobilePosition = "full", // ★ 未指定時は従来の全画面表示を維持（他のモーダルに影響なし）
+  closeOnBackdrop = true,
+  closeOnEscape = true,
 }: Props) {
+
   useEffect(() => {
     if (!open) return
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
+
+    const originalOverflow = document.body.style.overflow
+    const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && closeOnEscape) onClose()
+    } 
+
     document.addEventListener("keydown", handleKeyDown)
     document.body.style.overflow = "hidden"
     return () => {
-      document.removeEventListener("keydown", handleKeyDown)
-      document.body.style.overflow = ""
+                  document.removeEventListener("keydown", handleKeyDown)
+                  document.body.style.overflow =originalOverflow
     }
-  }, [open, onClose])
+  }, [open, onClose,closeOnEscape])
 
   if (!open) return null
   const isBottom = mobilePosition === "bottom"
@@ -41,7 +51,7 @@ export default function CommonModal({
   return createPortal(
     <div
       className={`fixed inset-0 z-50 flex ${isBottom ? "items-end sm:items-center" : "items-center"} justify-center bg-slate-950/65 ${isBottom ? "p-0 sm:p-4" : "p-0 sm:p-4"} backdrop-blur-sm`}
-      onClick={onClose}
+      onClick={() => {if (closeOnBackdrop) onClose()}}
     >
       <div
         className={`

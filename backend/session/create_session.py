@@ -1,8 +1,9 @@
 import secrets
-from schemas.session_schemas import BackendSession
+from schemas.session_schemas import BackendSession, PendingMfaSession
 from session.session import sessions
 
-def create_session(session: BackendSession) -> str:
+
+def create_session(session: BackendSession | PendingMfaSession) -> str:
     """
     Backend Sessionを作成し、
     Session IDを返す。

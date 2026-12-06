@@ -15,10 +15,10 @@ export const loginTransaction = async ({
                               }: LoginTransactionParams) => 
 {
   console.log("loginTransaction")
-  const loginResponse =await login(
-                                    email,
-                                    password
-  )
+  const loginResponse = await login({
+                                      email,
+                                      password
+                                  })
   const currentUserDB =await fetchCurrentUser()
   if (!currentUserDB) {
                         throw new Error(

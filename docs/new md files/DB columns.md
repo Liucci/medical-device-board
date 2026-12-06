@@ -62,6 +62,7 @@
 | device_types                      | 2                | name                       | text                        |     |                               | NO          |
 | device_types                      | 3                | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
 | device_types                      | 4                | icon_color                 | text                        |     |                               | NO          |
+| device_types                      | 5                | display_order              | integer                     |     |                               | NO          |
 | devices                           | 1                | id                         | integer                     | YES |                               | NO          |
 | devices                           | 2                | type                       | integer                     |     |                               | YES         |
 | devices                           | 3                | model                      | integer                     |     |                               | YES         |
@@ -132,6 +133,7 @@
 | inspection_item_categories        | 3                | name                       | text                        |     |                               | NO          |
 | inspection_item_categories        | 4                | display_order              | integer                     |     |                               | NO          |
 | inspection_item_categories        | 5                | is_active                  | boolean                     |     |                               | NO          |
+| inspection_item_categories        | 6                | exclude_when_standby       | boolean                     |     |                               | NO          |
 | inspection_item_types             | 1                | id                         | integer                     | YES |                               | NO          |
 | inspection_item_types             | 2                | name                       | text                        |     |                               | NO          |
 | inspection_item_types             | 3                | description                | text                        |     |                               | YES         |
@@ -189,6 +191,13 @@
 | maintenance_types                 | 8                | is_active                  | boolean                     |     |                               | YES         |
 | maintenance_types                 | 9                | created_at                 | timestamp with time zone    |     |                               | YES         |
 | maintenance_types                 | 10               | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
+| maintenance_types                 | 11               | depend_device_status       | text                        |     |                               | NO          |
+| password_reset_codes              | 1                | id                         | bigint                      | YES |                               | NO          |
+| password_reset_codes              | 2                | code                       | text                        |     |                               | NO          |
+| password_reset_codes              | 3                | email                      | text                        |     |                               | NO          |
+| password_reset_codes              | 4                | used                       | boolean                     |     |                               | NO          |
+| password_reset_codes              | 5                | expires_at                 | timestamp with time zone    |     |                               | NO          |
+| password_reset_codes              | 6                | created_at                 | timestamp with time zone    |     |                               | NO          |
 | room_infections                   | 1                | id                         | bigint                      | YES |                               | NO          |
 | room_infections                   | 2                | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
 | room_infections                   | 3                | room_id                    | bigint                      |     | rooms.id                      | NO          |

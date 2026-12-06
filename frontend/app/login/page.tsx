@@ -4,7 +4,11 @@ import { useState ,useEffect} from "react"
 import { useRouter } from "next/navigation"
 import { CurrentUser } from "../types/userTypes"
 import Link from "next/link";
-import { loginTransaction } from "../api/transactions/auth/loginTransaction"
+import { loginTransactionMfa } from "../api/transactions/auth/loginTransactionMfa"
+import { verifyMfaTransaction } from "../api/transactions/auth/verifyMfaTransaction"
+import { resendMfa } from "../api/auth/resendMfa"
+import { cancelMfa } from "../api/auth/cancelMfa"
+import MfaOtpModal from "../components/modals/MfaOtpModal"
 import { executeWithErrorAndLoading } from "../components/common/executeWithErrorAndLoading"
 import {LoadingOverlay} from "../components/common/LoadingOverlay"
 import PasswordResetRequestModal from "../components/modals/PasswordResetRequestModal"
@@ -18,37 +22,71 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [currentUser, setCurrentUser] =useState<CurrentUser | null | undefined>(undefined)
   const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false)
+  const [isMfaModalOpen, setIsMfaModalOpen] = useState(false)
   //backendの/loginを呼び出す
   const handleLogin = async () => {
-    setError("")
-    await executeWithErrorAndLoading({
-        setLoading,
-        action: async () => {
-            try {const currentUser =await loginTransaction({
-                                                        email,
-                                                        password,
-                                                        setCurrentUser,
-                                        })
-              if (currentUser.role === "system_admin") 
-              {
-                router.push("/system-admin")
-                return
-              }
-              router.push("/dashboard")
-            } 
-            catch (err) {
-                console.error(err)
-                if (err instanceof Error) {
-                    setError(err.message)
-                    return
-                }
-                setError("ログイン失敗")
-            }          
-            finally {}
-          }
-          })
-  }  
+      setError("")
 
+      await executeWithErrorAndLoading({
+          setLoading,
+          action: async () => {
+              try {
+                  await loginTransactionMfa({
+                      email,
+                      password
+                  })
+
+                  // パスワードをStateから破棄
+                  setPassword("")
+
+                  // OTP入力Modalを表示
+                  setIsMfaModalOpen(true)
+
+              } catch (err) {
+                  console.error(err)
+                  if (err instanceof Error) {
+                      setError(err.message)
+                      return
+                  }
+                  setError("ログイン失敗")
+              }
+          }
+      })
+  }
+
+  const handleMfaClose = async () => {
+    console.log("handleMfaClose")
+
+    try {
+        await cancelMfa()
+        setIsMfaModalOpen(false)
+    } catch (err) {
+        console.error(err)
+        setError(err instanceof Error ? err.message : "MFAキャンセルに失敗しました")
+    }
+  }
+
+  const handleMfaVerify = async (otp: string) => {
+    console.log("handleMfaVerify")
+
+    const currentUser = await verifyMfaTransaction({ otp })
+
+    setCurrentUser(currentUser)
+    setIsMfaModalOpen(false)
+
+    if (currentUser.role === "system_admin") {
+        router.push("/system-admin")
+        return
+    }
+
+    router.push("/dashboard")
+  }
+
+  const handleMfaResend = async () => {
+      console.log("handleMfaResend")
+
+      await resendMfa()
+  }
 
 return (
     <>
@@ -178,6 +216,13 @@ return (
       <PasswordResetRequestModal
         isOpen={isPasswordResetModalOpen}
         onClose={() => setIsPasswordResetModalOpen(false)}
+      />
+      <MfaOtpModal
+        isOpen={isMfaModalOpen}
+        email={email}
+        onClose={handleMfaClose}
+        onVerify={handleMfaVerify}
+        onResend={handleMfaResend}
       />
       <LoadingOverlay loading={loading} />
     </>

@@ -5,7 +5,7 @@ from auth.fetch_current_user import fetch_current_user
 from hospitals.fetch_hospital import fetch_hospital
 from transactions.auth.fetch_current_user_transaction import fetch_current_user_transaction
 
-
+#user情報から有効なuserか有効なhospital idかどうかを判定しuser情報を返す
 def check_user_active(
                     client:Client,
                     auth_user_id: str
@@ -36,4 +36,4 @@ def check_user_active(
                             detail="Hospital is inactive"
                         )
 
-    #print("hospital active")
+    return user
