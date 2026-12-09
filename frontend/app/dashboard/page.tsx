@@ -35,7 +35,6 @@ import { checkWardWarning } from "../utils/checkWardWarning"
 import { useRouter } from "next/navigation"
 import { logoutFromBackend } from "../api/auth/logout"
 import { startAutoLogout, stopAutoLogout } from "../contexts/autoLogout"
-import { supabase } from "../lib/supabase"
 import { getDevicesFromApi } from "../api/devices/fetchDevices"
 import { moveStockToRoomTransaction } from "../api/transactions/devices/moveStockToRoomTransaction"
 import { moveStockToStockTransaction } from "../api/transactions/devices/moveStockToStockTransaction"
@@ -615,7 +614,6 @@ export default function Page() {
       if (!confirmed) return
     }
     await logoutFromBackend()
-    await supabase.auth.signOut()
     clearDashboardCache() 
     setCurrentUser(null)
     router.push("/login")
