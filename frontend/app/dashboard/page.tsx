@@ -86,7 +86,7 @@ import { getDropTarget } from "../drag/drop"
 import { createLongPressState, startLongPress, finishLongPress, cancelLongPress } from "../drag/longPress"
 
 //websocket
-import { connectWebSocket } from "../websocket/websocketClient"
+import { connectWebSocket , type WebSocketController} from "../websocket/websocketClient"
 
 import { ActiveAnnouncementFrontType } from "../types/announcementTypes"
 import { fetchActiveAnnouncementsTransaction } from "../api/transactions/announcements/fetchActiveAnnouncementsTransaction"
@@ -143,6 +143,8 @@ export default function Page() {
   const [loading, setLoading] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
   const [currentUser, setCurrentUser] = useState<CurrentUser | null | undefined>(undefined)
+  const wsControllerRef = useRef<WebSocketController | null>(null)
+
   const [activeAnnouncements, setActiveAnnouncements] = useState<ActiveAnnouncementFrontType[]>([])
   const [hospitalSettings, setHospitalSettings] = useState<HospitalSettingsType | null>(null)
   const confirmModal = useConfirmModal()
@@ -897,17 +899,6 @@ export default function Page() {
         })
       },
 
-      //update maintenance type受信用
-      async () => {
-        await executeWithErrorAndLoading({
-          setLoading: setIsSyncing,
-          action: async () => {
-            const maintenanceTypes = await getMaintenanceTypesFromApi()
-            setMaintenanceTypes(maintenanceTypes.map(normalizeMaintenanceType))
-          },
-        })
-      },
-
       // update device model受信用
       async () => {
         await executeWithErrorAndLoading({
@@ -915,6 +906,17 @@ export default function Page() {
           action: async () => {
             const deviceModels = await getDeviceModelsFromApi()
             setDeviceModels(deviceModels.map(normalizeDeviceModel))
+          },
+        })
+      },
+
+      //update maintenance type受信用
+      async () => {
+        await executeWithErrorAndLoading({
+          setLoading: setIsSyncing,
+          action: async () => {
+            const maintenanceTypes = await getMaintenanceTypesFromApi()
+            setMaintenanceTypes(maintenanceTypes.map(normalizeMaintenanceType))
           },
         })
       },
@@ -951,21 +953,29 @@ export default function Page() {
           },
         })
       },
+
+      // WebSocket再接続成功時
+      () => {
+        window.dispatchEvent(new Event("devix-websocket-reconnected"))
+      },
+
     )
+    //refへ格納
+    wsControllerRef.current = ws
 
     return () => {
       ws.close()
+      wsControllerRef.current = null
     }
   }, [currentUser])
 
-  // タブ復帰時にDashboardデータを再取得
+
+  // タブ復帰時にWebSocketを再接続
   useEffect(() => {
     let isRefreshing = false
 
-    const handleVisibilityChange = async () => {
-      if (document.visibilityState !== "visible") return
+    const refreshDashboard = async () => {
       if (!currentUser || isRefreshing) return
-
       isRefreshing = true
 
       try {
@@ -1012,11 +1022,8 @@ export default function Page() {
 
             setStockLastUpdated(stockLastUpdated)
             setWardLastUpdated(wardLastUpdated)
-
-            //console.log("Dashboardデータを再取得しました")
           },
         })
-
       } catch (error) {
         console.error("Dashboard再取得エラー:", error)
       } finally {
@@ -1024,12 +1031,29 @@ export default function Page() {
       }
     }
 
+    // タブ復帰時はWebSocketを再接続
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return
+      if (!currentUser) return
+      wsControllerRef.current?.reconnect()
+    }
+
+    // WebSocket再接続成功後にDashboardを再取得
+    const handleWebSocketReconnected = () => {
+      void refreshDashboard()
+    }
+
     document.addEventListener("visibilitychange", handleVisibilityChange)
+    window.addEventListener("pageshow", handleVisibilityChange)
+    window.addEventListener("devix-websocket-reconnected", handleWebSocketReconnected)
 
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange)
+      window.removeEventListener("pageshow", handleVisibilityChange)
+      window.removeEventListener("devix-websocket-reconnected", handleWebSocketReconnected)
     }
   }, [currentUser])
+
 
   //Dashboardを初期表示するときに、データをどこから取得して画面に反映するかを判断
   useEffect(() => {

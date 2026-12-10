@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Cookie
 from websocket.connection_manager import connection_manager
 from session.fetch_session import fetch_session
@@ -26,13 +27,22 @@ async def websocket_endpoint(
                                                     session_id=session_id,
                                                     user_id=session.user_id,
                                                     hospital_id=session.hospital_id
-                                            )
+    )
 
     try:
         while True:
-            await websocket.receive_text()
+            message = await websocket.receive_json()
+
+            # Pingを受信したらPongを返信
+            if isinstance(message, dict) and message.get("type") == "ping":
+                await websocket.send_json({"type": "pong"})
+
     except WebSocketDisconnect:
+        pass
+
+    finally:
+        # 正常切断・異常切断のどちらでも接続情報を削除
         connection_manager.disconnect(
-            connection_id=connection_id,
-            hospital_id=session.hospital_id
+                                        connection_id=connection_id,
+                                        hospital_id=session.hospital_id
         )
