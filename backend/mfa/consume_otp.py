@@ -1,6 +1,6 @@
 from supabase import Client
 
-
+#OTPを使用済みに変更
 def consume_otp(client: Client, challenge_id: str):
     print("consume_otp")
 

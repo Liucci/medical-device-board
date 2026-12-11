@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../client/apiClient"
-
+import { ApiError } from "../../types/apiError"
 export async function logoutFromBackend(): Promise<void>
 {
     console.log("logout")
@@ -11,7 +11,9 @@ export async function logoutFromBackend(): Promise<void>
                         }
     )
 
-  if (!response.ok) {
-    throw new Error("Backend logout failed")
+  const result = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+        throw new ApiError(response.status, result.detail ?? "Logout failed")
+    }
   }
-}

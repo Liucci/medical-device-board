@@ -1,7 +1,7 @@
 import { API_BASE_URL } from "../client/apiClient"
 import { LoginFrontType } from "../../types/authTypes"
 import { toLoginRequest } from "../../mapper/authMapper"
-
+import { ApiError } from "../../types/apiError"
 
 // backendの/loginを呼び出す
 export async function login(data: LoginFrontType) {
@@ -22,8 +22,8 @@ export async function login(data: LoginFrontType) {
     const result = await response.json()
 
     // login時のエラーを拾う
-    if (!response.ok) {
-        throw new Error(result.detail)
+if (!response.ok) {
+        throw new ApiError(response.status, result.detail ?? "Login failed")
     }
 
     return result

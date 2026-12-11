@@ -1,8 +1,9 @@
-
 from supabase import Client
 
+from schemas.user_schemas import MfaLoginUser
 
-def fetch_user_for_mfa(client: Client, email: str):
+
+def fetch_user_for_mfa(client: Client, email: str) -> MfaLoginUser | None:
     print("fetch_user_for_mfa")
 
     response = (
@@ -16,4 +17,4 @@ def fetch_user_for_mfa(client: Client, email: str):
     if not response.data:
         return None
 
-    return response.data[0]
+    return MfaLoginUser(**response.data[0])

@@ -1,14 +1,13 @@
-
 from supabase import Client
 
 
 def add_otp(
-                client: Client,
-                user_id: str,
-                otp_hash: str,
-                expires_at: str,
-                resend_count: int = 0
-            ):
+    client: Client,
+    user_id: str,
+    otp_hash: str,
+    expires_at: str,
+    resend_count: int = 0,
+):
     print("add_otp")
 
     response = (
@@ -22,5 +21,8 @@ def add_otp(
         })
         .execute()
     )
+
+    if not response.data:
+        return None
 
     return response.data[0]

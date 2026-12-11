@@ -12,80 +12,80 @@ import MfaOtpModal from "../components/modals/MfaOtpModal"
 import { executeWithErrorAndLoading } from "../components/common/executeWithErrorAndLoading"
 import {LoadingOverlay} from "../components/common/LoadingOverlay"
 import PasswordResetRequestModal from "../components/modals/PasswordResetRequestModal"
+import { parseMfaError } from "../utils/parseMfaError"
 
 export default function LoginPage() {
 
-  const router = useRouter()
+ const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const [currentUser, setCurrentUser] =useState<CurrentUser | null | undefined>(undefined)
   const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false)
   const [isMfaModalOpen, setIsMfaModalOpen] = useState(false)
-  //backendの/loginを呼び出す
+
+  // backendの/loginを呼び出す
   const handleLogin = async () => {
-      setError("")
+    setError("")
 
-      await executeWithErrorAndLoading({
-          setLoading,
-          action: async () => {
-              try {
-                  await loginTransactionMfa({
-                      email,
-                      password
-                  })
+    await executeWithErrorAndLoading({
+      setLoading,
+      action: async () => {
+        try {
+          await loginTransactionMfa({
+            email,
+            password,
+          })
 
-                  // パスワードをStateから破棄
-                  setPassword("")
+          // パスワードをStateから破棄
+          setPassword("")
 
-                  // OTP入力Modalを表示
-                  setIsMfaModalOpen(true)
-
-              } catch (err) {
-                  console.error(err)
-                  if (err instanceof Error) {
-                      setError(err.message)
-                      return
-                  }
-                  setError("ログイン失敗")
-              }
-          }
-      })
+          // OTP入力Modalを表示
+          setIsMfaModalOpen(true)
+        } catch (err) {
+          console.error(err)
+          const parsed = parseMfaError(err)
+          setError(parsed.message)
+        }
+      },
+    })
   }
 
   const handleMfaClose = async () => {
     console.log("handleMfaClose")
 
     try {
-        await cancelMfa()
-        setIsMfaModalOpen(false)
+      await cancelMfa()
     } catch (err) {
-        console.error(err)
-        setError(err instanceof Error ? err.message : "MFAキャンセルに失敗しました")
+      console.error(err)
+    } finally {
+      setIsMfaModalOpen(false)
     }
+  }
+
+  const handleMfaFatalError = (message: string) => {
+    setIsMfaModalOpen(false)
+    setError(message)
   }
 
   const handleMfaVerify = async (otp: string) => {
     console.log("handleMfaVerify")
 
     const currentUser = await verifyMfaTransaction({ otp })
-
-    setCurrentUser(currentUser)
     setIsMfaModalOpen(false)
 
     if (currentUser.role === "system_admin") {
-        router.push("/system-admin")
-        return
+      router.push("/system-admin")
+      return
     }
 
     router.push("/dashboard")
   }
 
   const handleMfaResend = async () => {
-      console.log("handleMfaResend")
+    console.log("handleMfaResend")
 
-      await resendMfa()
+    await resendMfa()
   }
 
 return (
@@ -221,6 +221,7 @@ return (
         isOpen={isMfaModalOpen}
         email={email}
         onClose={handleMfaClose}
+        onFatalError={handleMfaFatalError}
         onVerify={handleMfaVerify}
         onResend={handleMfaResend}
       />

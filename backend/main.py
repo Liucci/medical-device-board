@@ -10,8 +10,8 @@ from auth.login import (login_user)
 from auth.logout import logout
 from auth.fetch_current_user import (fetch_current_user)
 from auth.refresh_token import (refresh_token)
-from auth.check_user_active import check_user_active
-from auth.check_permission import check_permission
+from transactions.checks.check_user_active_transaction import check_user_active_transaction
+from checks.check_permission import check_permission
 
 from schemas.auth_schemas import RefreshTokenRequest
 from schemas.invite_schemas import (CreateInviteCodeRequest)
@@ -239,10 +239,15 @@ from websocket.connection_manager import connection_manager
 
 #MFA
 from schemas.auth_schemas import LoginRequest, MfaVerifyRequest, RefreshTokenRequest
-from transactions.mfa.fetch_mfa_login_user_transaction import fetch_mfa_login_user_transaction
 from transactions.mfa.create_otp_transaction import create_otp_transaction
 from transactions.mfa.resend_otp_transaction import resend_otp_transaction
 from transactions.mfa.verify_otp_transaction import verify_otp_transaction
+from users.fetch_user_for_mfa import fetch_user_for_mfa
+from checks.check_user_is_active import check_user_is_active
+from session.set_session_cookie import set_session_cookie
+from transactions.mfa.verify_supa_auth_transaction import verify_supa_auth_transaction
+from mfa.update_otp_try_count import update_otp_try_count
+from mfa.update_otp_lock import update_otp_lock
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -282,7 +287,6 @@ def login(
 
     # 既存Sessionを削除
     old_session_id = request.cookies.get("session_id")
-
     if old_session_id:
         delete_session(old_session_id)
 
@@ -291,10 +295,11 @@ def login(
         path="/",
     )
 
+    # login前なのでservice keyでDBアクセスするためadmin権限
     client = get_admin_client()
 
     # ログイン可能なユーザーを取得
-    user = fetch_mfa_login_user_transaction(
+    user = fetch_user_for_mfa(
         client,
         body.email,
     )
@@ -305,45 +310,33 @@ def login(
             "success": True,
         }
 
+    # ユーザー・ロック・病院の有効性を判定
+    hospital = fetch_hospital(client, user.hospital_id)
+    check_user_active_transaction(user, hospital)
+
     # MFA認証待ちSessionを作成
     pending_session = PendingMfaSession(
-        user_id=user["id"],
-        email=user["email"],
+        user_id=user.id,
+        email=user.email,
         password=body.password,
     )
-
     session_id = create_session(pending_session)
 
     # OTP発行・メール送信
     try:
         create_otp_transaction(client, user)
+    except HTTPException:
+        delete_session(session_id)
+        raise
     except Exception:
         delete_session(session_id)
-
         raise HTTPException(
             status_code=503,
             detail="Unable to send verification code",
         )
 
     # Session IDをHttpOnly Cookieへ保存
-    if APP_ENV == "development":
-        response.set_cookie(
-            key="session_id",
-            value=session_id,
-            httponly=True,
-            secure=False,
-            samesite="lax",
-            path="/",
-        )
-    else:
-        response.set_cookie(
-            key="session_id",
-            value=session_id,
-            httponly=True,
-            secure=True,
-            samesite="none",
-            path="/",
-        )
+    set_session_cookie(response, session_id)
 
     return {
         "success": True,
@@ -361,7 +354,7 @@ def resend_mfa_route(
     if not session_id:
         raise HTTPException(
             status_code=401,
-            detail="Session not found"
+            detail="Session not found",
         )
 
     # Session取得
@@ -369,51 +362,57 @@ def resend_mfa_route(
 
     # MFA認証待ちSessionか確認
     if not isinstance(pending_session, PendingMfaSession):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid MFA session"
-        )
-
-    client = get_admin_client()
-
-    # 再送信処理
-    try:
-        resend_otp_transaction(
-            client,
-            {
-                "id": pending_session.user_id,
-                "email": pending_session.email,
-            }
-        )
-
-    except HTTPException as e:
-
-        # 再送上限到達によるロック
-        if e.status_code == 403:
-            delete_session(session_id)
-
-            response.delete_cookie(
-                key="session_id",
-                path="/",
-            )
-
-        raise
-
-    except Exception as e:
-
-        print("MFA resend failed:", e)
-
-        # メール送信失敗などの場合は認証フローをリセット
-        delete_session(session_id)
-
         response.delete_cookie(
             key="session_id",
             path="/",
         )
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid MFA session",
+        )
 
+    client = get_admin_client()
+
+    # ユーザー・ロック・病院の有効性を再確認
+    user = fetch_user_for_mfa(client, pending_session.email)
+    if not user or user.id != pending_session.user_id:
+        delete_session(session_id)
+        response.delete_cookie(
+            key="session_id",
+            path="/",
+        )
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid MFA session",
+        )
+
+    hospital = fetch_hospital(client, user.hospital_id)
+
+    try:
+        check_user_active_transaction(user, hospital)
+        resend_otp_transaction(client, user)
+
+    except HTTPException as e:
+        # ロック・ユーザー無効・病院無効（403）の場合はセッション破棄
+        if e.status_code == 403:
+            delete_session(session_id)
+            response.delete_cookie(
+                key="session_id",
+                path="/",
+            )
+        raise
+
+    except Exception as e:
+        print("MFA resend failed:", e)
+        # メール送信失敗などの場合は認証フローをリセット
+        delete_session(session_id)
+        response.delete_cookie(
+            key="session_id",
+            path="/",
+        )
         raise HTTPException(
             status_code=503,
-            detail="Unable to send verification code"
+            detail="Unable to send verification code",
         )
 
     return {
@@ -438,106 +437,57 @@ def verify_mfa_route(
 
     # PendingMfaSession取得
     pending_session = fetch_session(session_id)
-
     if not isinstance(pending_session, PendingMfaSession):
         raise HTTPException(
             status_code=401,
             detail="Invalid MFA session",
         )
 
-    # Admin Client取得
     admin_client = get_admin_client()
 
-    # OTP認証
     try:
-        verify_otp_transaction(
-            client=admin_client,
-            user_id=pending_session.user_id,
-            otp=body.otp,
-        )
-
-    except HTTPException as e:
-
-        # OTP不一致・期限切れ・認証失敗上限
-        if e.detail in [
-            "Invalid OTP",
-            "OTP expired",
-            "Login is temporarily locked",
-        ]:
-            delete_session(session_id)
-
-            response.delete_cookie(
-                key="session_id",
-                path="/",
+        # 1. ユーザー・ロック・病院の有効性判定
+        user = fetch_user_for_mfa(admin_client, pending_session.email)
+        if not user or user.id != pending_session.user_id:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid MFA session",
             )
 
+        hospital = fetch_hospital(admin_client, user.hospital_id)
+        check_user_active_transaction(user, hospital)
+
+        # 2. OTP認証
+        verify_otp_transaction(
+                                client=admin_client,
+                                user=user,
+                                otp=body.otp,
+        )
+
+        # 3. Supabase Auth認証
+        auth_session = verify_supa_auth_transaction(pending_session)
+
+        # 4. 認証済みClient作成 & CurrentUser取得
+        auth_client = get_auth_client(auth_session.access_token)
+        current_user = fetch_current_user_transaction(
+            auth_client,
+            pending_session.user_id,
+        )
+
+        # 5. ログイン完全成功によりカウント・ロックをリセット
+        update_otp_try_count(admin_client, user.id, 0)
+        update_otp_lock(admin_client, user.id, None)
+
+    except HTTPException as e:
+        #OTP入力間違え時はsession破棄せずtryできるようにする
+        if e.detail != "Invalid OTP":
+            delete_session(session_id)
         raise
-
-    # Supabase Auth
-    try:
-        auth_response = login_user(
-            email=pending_session.email,
-            password=pending_session.password,
-        )
-
-    except Exception:
-        # 認証失敗時はMFA Sessionを破棄
-        delete_session(session_id)
-
-        response.delete_cookie(
-            key="session_id",
-            path="/",
-        )
-
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication failed",
-        )
-
-    # Supabase Authのuser_idを確認
-    if (
-        not auth_response.user
-        or auth_response.user.id != pending_session.user_id
-    ):
-        delete_session(session_id)
-
-        response.delete_cookie(
-            key="session_id",
-            path="/",
-        )
-
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication failed",
-        )
-
-    # Access Token・Refresh Token取得
-    access_token = auth_response.session.access_token
-    refresh_token = auth_response.session.refresh_token
-
-    # 認証済みClientを作成
-    client = get_auth_client(access_token)
-
-    # ユーザー・病院の有効状態確認
-    try:
-        current_user =check_user_active(
-                                        client,
-                                        auth_response.user.id,
-        )
-
-
-
     except Exception:
         delete_session(session_id)
-
-        response.delete_cookie(
-            key="session_id",
-            path="/",
-        )
-
         raise
 
-    # BackendSession作成
+    # 6. BackendSession作成 & Session ID再発行
     backend_session = BackendSession(
         user_id=current_user.id,
         email=current_user.email,
@@ -545,36 +495,14 @@ def verify_mfa_route(
         hospital_name=current_user.hospital_name,
         role=current_user.role,
         display_name=current_user.display_name,
-        access_token=access_token,
-        refresh_token=refresh_token,
-        client=client,
+        access_token=auth_session.access_token,
+        refresh_token=auth_session.refresh_token,
+        client=auth_client,
     )
 
-    # 新しいSession IDを発行
     new_session_id = create_session(backend_session)
-
-    # 古いPendingMfaSessionを削除
     delete_session(session_id)
-
-    # 新しいSession IDをCookieに設定
-    if APP_ENV == "development":
-        response.set_cookie(
-            key="session_id",
-            value=new_session_id,
-            httponly=True,
-            secure=False,
-            samesite="lax",
-            path="/",
-        )
-    else:
-        response.set_cookie(
-            key="session_id",
-            value=new_session_id,
-            httponly=True,
-            secure=True,
-            samesite="none",
-            path="/",
-        )
+    set_session_cookie(response, new_session_id)
 
     return {
         "success": True,

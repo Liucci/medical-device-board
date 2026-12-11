@@ -17,24 +17,24 @@
 | announcements                     | 7                | created_at                 | timestamp with time zone    |     |                               | NO          |
 | device_histories                  | 1                | id                         | bigint                      | YES |                               | NO          |
 | device_histories                  | 2                | device_id                  | bigint                      |     |                               | NO          |
-| device_histories                  | 4                | action_type                | text                        |     |                               | NO          |
-| device_histories                  | 8                | management_number          | text                        |     |                               | YES         |
-| device_histories                  | 9                | serial_number              | text                        |     |                               | YES         |
-| device_histories                  | 10               | note                       | text                        |     |                               | YES         |
-| device_histories                  | 14               | message                    | text                        |     |                               | YES         |
-| device_histories                  | 15               | created_at                 | timestamp with time zone    |     |                               | NO          |
-| device_histories                  | 16               | patient_name               | text                        |     |                               | YES         |
-| device_histories                  | 17               | device_type_name           | text                        |     |                               | YES         |
-| device_histories                  | 18               | device_model_name          | text                        |     |                               | YES         |
-| device_histories                  | 19               | room_name                  | text                        |     |                               | YES         |
-| device_histories                  | 20               | stock_area_name            | text                        |     |                               | YES         |
-| device_histories                  | 21               | maintenance_started_at     | date                        |     |                               | YES         |
-| device_histories                  | 22               | maintenance_finished_at    | date                        |     |                               | YES         |
-| device_histories                  | 23               | standby_started_at         | date                        |     |                               | YES         |
-| device_histories                  | 24               | standby_finished_at        | date                        |     |                               | YES         |
-| device_histories                  | 25               | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
-| device_histories                  | 26               | action_by                  | uuid                        |     | users.id                      | YES         |
-| device_histories                  | 27               | action_by_name             | text                        |     |                               | YES         |
+| device_histories                  | 3                | action_type                | text                        |     |                               | NO          |
+| device_histories                  | 4                | management_number          | text                        |     |                               | YES         |
+| device_histories                  | 5                | serial_number              | text                        |     |                               | YES         |
+| device_histories                  | 6                | note                       | text                        |     |                               | YES         |
+| device_histories                  | 7                | message                    | text                        |     |                               | YES         |
+| device_histories                  | 8                | created_at                 | timestamp with time zone    |     |                               | NO          |
+| device_histories                  | 9                | patient_name               | text                        |     |                               | YES         |
+| device_histories                  | 10               | device_type_name           | text                        |     |                               | YES         |
+| device_histories                  | 11               | device_model_name          | text                        |     |                               | YES         |
+| device_histories                  | 12               | room_name                  | text                        |     |                               | YES         |
+| device_histories                  | 13               | stock_area_name            | text                        |     |                               | YES         |
+| device_histories                  | 14               | maintenance_started_at     | date                        |     |                               | YES         |
+| device_histories                  | 15               | maintenance_finished_at    | date                        |     |                               | YES         |
+| device_histories                  | 16               | standby_started_at         | date                        |     |                               | YES         |
+| device_histories                  | 17               | standby_finished_at        | date                        |     |                               | YES         |
+| device_histories                  | 18               | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
+| device_histories                  | 19               | action_by                  | uuid                        |     | users.id                      | YES         |
+| device_histories                  | 20               | action_by_name             | text                        |     |                               | YES         |
 | device_maintenance_logs           | 1                | id                         | bigint                      | YES |                               | NO          |
 | device_maintenance_logs           | 2                | device_id                  | bigint                      |     | devices.id                    | NO          |
 | device_maintenance_logs           | 3                | maintenance_type_id        | bigint                      |     | maintenance_types.id          | NO          |
@@ -47,11 +47,11 @@
 | device_maintenance_tasks          | 2                | device_id                  | bigint                      |     | devices.id                    | NO          |
 | device_maintenance_tasks          | 3                | maintenance_type_id        | bigint                      |     | maintenance_types.id          | NO          |
 | device_maintenance_tasks          | 4                | due_at                     | timestamp with time zone    |     |                               | NO          |
-| device_maintenance_tasks          | 6                | completed_at               | timestamp with time zone    |     |                               | YES         |
-| device_maintenance_tasks          | 7                | created_at                 | timestamp with time zone    |     |                               | YES         |
-| device_maintenance_tasks          | 8                | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
-| device_maintenance_tasks          | 9                | completed_by               | uuid                        |     | users.id                      | YES         |
-| device_maintenance_tasks          | 10               | is_active                  | boolean                     |     |                               | NO          |
+| device_maintenance_tasks          | 5                | completed_at               | timestamp with time zone    |     |                               | YES         |
+| device_maintenance_tasks          | 6                | created_at                 | timestamp with time zone    |     |                               | YES         |
+| device_maintenance_tasks          | 7                | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
+| device_maintenance_tasks          | 8                | completed_by               | uuid                        |     | users.id                      | YES         |
+| device_maintenance_tasks          | 9                | is_active                  | boolean                     |     |                               | NO          |
 | device_models                     | 1                | id                         | integer                     | YES |                               | NO          |
 | device_models                     | 2                | device_type_id             | integer                     |     | device_types.id               | YES         |
 | device_models                     | 3                | name                       | text                        |     |                               | NO          |
@@ -143,44 +143,44 @@
 | inspection_item_types             | 7                | is_custom_option           | boolean                     |     |                               | NO          |
 | inspection_results                | 1                | id                         | bigint                      | YES |                               | NO          |
 | inspection_results                | 2                | inspection_id              | bigint                      |     | inspections.id                | NO          |
-| inspection_results                | 4                | value                      | text                        |     |                               | YES         |
-| inspection_results                | 5                | category_name              | text                        |     |                               | NO          |
-| inspection_results                | 6                | category_display_order     | integer                     |     |                               | NO          |
-| inspection_results                | 8                | item_name                  | text                        |     |                               | YES         |
-| inspection_results                | 9                | item_display_order         | integer                     |     |                               | YES         |
-| inspection_results                | 10               | unit                       | text                        |     |                               | YES         |
+| inspection_results                | 3                | value                      | text                        |     |                               | YES         |
+| inspection_results                | 4                | category_name              | text                        |     |                               | NO          |
+| inspection_results                | 5                | category_display_order     | integer                     |     |                               | NO          |
+| inspection_results                | 6                | item_name                  | text                        |     |                               | YES         |
+| inspection_results                | 7                | item_display_order         | integer                     |     |                               | YES         |
+| inspection_results                | 8                | unit                       | text                        |     |                               | YES         |
 | inspection_types                  | 1                | id                         | integer                     | YES |                               | NO          |
 | inspection_types                  | 2                | name                       | text                        |     |                               | NO          |
-| inspection_types                  | 4                | is_active                  | boolean                     |     |                               | NO          |
-| inspection_types                  | 5                | hospital_id                | uuid                        |     | hospitals.id                  | YES         |
+| inspection_types                  | 3                | is_active                  | boolean                     |     |                               | NO          |
+| inspection_types                  | 4                | hospital_id                | uuid                        |     | hospitals.id                  | YES         |
 | inspections                       | 1                | id                         | bigint                      | YES |                               | NO          |
 | inspections                       | 2                | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
-| inspections                       | 9                | overall_result             | text                        |     |                               | YES         |
-| inspections                       | 10               | comment                    | text                        |     |                               | YES         |
-| inspections                       | 11               | created_at                 | timestamp with time zone    |     |                               | NO          |
-| inspections                       | 12               | patient_name               | text                        |     |                               | YES         |
-| inspections                       | 13               | device_type_name           | text                        |     |                               | YES         |
-| inspections                       | 14               | device_model_name          | text                        |     |                               | YES         |
-| inspections                       | 15               | management_number          | text                        |     |                               | YES         |
-| inspections                       | 16               | serial_number              | text                        |     |                               | YES         |
-| inspections                       | 17               | ward_name                  | text                        |     |                               | YES         |
-| inspections                       | 18               | room_name                  | text                        |     |                               | YES         |
-| inspections                       | 19               | performed_by_name          | text                        |     |                               | YES         |
-| inspections                       | 20               | inspection_type_name       | text                        |     |                               | YES         |
-| inspections                       | 21               | checklist_name             | text                        |     |                               | YES         |
-| inspections                       | 22               | checklist_id               | bigint                      |     |                               | YES         |
-| inspections                       | 23               | checklist_version          | integer                     |     |                               | YES         |
-| inspections                       | 24               | device_id                  | integer                     |     |                               | NO          |
-| invite_codes                      | 2                | code                       | text                        |     |                               | NO          |
-| invite_codes                      | 3                | hospital_id                | uuid                        |     |                               | YES         |
-| invite_codes                      | 4                | role                       | text                        |     |                               | NO          |
-| invite_codes                      | 5                | created_by                 | uuid                        |     | users.id                      | YES         |
-| invite_codes                      | 6                | used                       | boolean                     |     |                               | YES         |
-| invite_codes                      | 7                | expires_at                 | timestamp with time zone    |     |                               | YES         |
-| invite_codes                      | 8                | created_at                 | timestamp with time zone    |     |                               | YES         |
-| invite_codes                      | 9                | email                      | text                        |     |                               | YES         |
-| invite_codes                      | 10               | id                         | bigint                      | YES |                               | NO          |
-| invite_codes                      | 11               | hospital_name              | text                        |     |                               | YES         |
+| inspections                       | 3                | overall_result             | text                        |     |                               | YES         |
+| inspections                       | 4                | comment                    | text                        |     |                               | YES         |
+| inspections                       | 5                | created_at                 | timestamp with time zone    |     |                               | NO          |
+| inspections                       | 6                | patient_name               | text                        |     |                               | YES         |
+| inspections                       | 7                | device_type_name           | text                        |     |                               | YES         |
+| inspections                       | 8                | device_model_name          | text                        |     |                               | YES         |
+| inspections                       | 9                | management_number          | text                        |     |                               | YES         |
+| inspections                       | 10               | serial_number              | text                        |     |                               | YES         |
+| inspections                       | 11               | ward_name                  | text                        |     |                               | YES         |
+| inspections                       | 12               | room_name                  | text                        |     |                               | YES         |
+| inspections                       | 13               | performed_by_name          | text                        |     |                               | YES         |
+| inspections                       | 14               | inspection_type_name       | text                        |     |                               | YES         |
+| inspections                       | 15               | checklist_name             | text                        |     |                               | YES         |
+| inspections                       | 16               | checklist_id               | bigint                      |     |                               | YES         |
+| inspections                       | 17               | checklist_version          | integer                     |     |                               | YES         |
+| inspections                       | 18               | device_id                  | integer                     |     |                               | NO          |
+| invite_codes                      | 1                | code                       | text                        |     |                               | NO          |
+| invite_codes                      | 2                | hospital_id                | uuid                        |     |                               | YES         |
+| invite_codes                      | 3                | role                       | text                        |     |                               | NO          |
+| invite_codes                      | 4                | created_by                 | uuid                        |     | users.id                      | YES         |
+| invite_codes                      | 5                | used                       | boolean                     |     |                               | YES         |
+| invite_codes                      | 6                | expires_at                 | timestamp with time zone    |     |                               | YES         |
+| invite_codes                      | 7                | created_at                 | timestamp with time zone    |     |                               | YES         |
+| invite_codes                      | 8                | email                      | text                        |     |                               | YES         |
+| invite_codes                      | 9                | id                         | bigint                      | YES |                               | NO          |
+| invite_codes                      | 10               | hospital_name              | text                        |     |                               | YES         |
 | maintenance_types                 | 1                | id                         | bigint                      | YES |                               | NO          |
 | maintenance_types                 | 2                | name                       | text                        |     |                               | NO          |
 | maintenance_types                 | 3                | device_type_id             | bigint                      |     | device_types.id               | NO          |
@@ -192,6 +192,13 @@
 | maintenance_types                 | 9                | created_at                 | timestamp with time zone    |     |                               | YES         |
 | maintenance_types                 | 10               | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
 | maintenance_types                 | 11               | depend_device_status       | text                        |     |                               | NO          |
+| otp_challenges                    | 1                | id                         | uuid                        | YES |                               | NO          |
+| otp_challenges                    | 2                | user_id                    | uuid                        |     | users.id                      | NO          |
+| otp_challenges                    | 3                | otp_hash                   | text                        |     |                               | NO          |
+| otp_challenges                    | 4                | used                       | boolean                     |     |                               | NO          |
+| otp_challenges                    | 5                | expires_at                 | timestamp with time zone    |     |                               | NO          |
+| otp_challenges                    | 6                | created_at                 | timestamp with time zone    |     |                               | NO          |
+| otp_challenges                    | 7                | resend_count               | integer                     |     |                               | NO          |
 | password_reset_codes              | 1                | id                         | bigint                      | YES |                               | NO          |
 | password_reset_codes              | 2                | code                       | text                        |     |                               | NO          |
 | password_reset_codes              | 3                | email                      | text                        |     |                               | NO          |
@@ -220,6 +227,8 @@
 | users                             | 6                | is_active                  | boolean                     |     |                               | NO          |
 | users                             | 7                | created_at                 | timestamp with time zone    |     |                               | NO          |
 | users                             | 8                | updated_at                 | timestamp with time zone    |     |                               | NO          |
+| users                             | 9                | otp_try_count              | integer                     |     |                               | NO          |
+| users                             | 10               | otp_lock_until             | timestamp with time zone    |     |                               | YES         |
 | ward_infections                   | 1                | id                         | bigint                      | YES |                               | NO          |
 | ward_infections                   | 2                | hospital_id                | uuid                        |     | hospitals.id                  | NO          |
 | ward_infections                   | 3                | ward_id                    | bigint                      |     | wards.id                      | NO          |

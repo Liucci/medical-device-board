@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../client/apiClient"
-
+import { ApiError } from "../../types/apiError"
 
 // OTP再送信
 export async function resendMfa() {
@@ -15,7 +15,7 @@ export async function resendMfa() {
 
     const result = await response.json()
 
-    if (!response.ok) {
-        throw new Error(result.detail)
-    }
+if (!response.ok) {
+    throw new ApiError(response.status, result.detail ?? "Unknown error")
+}
 }

@@ -18,4 +18,7 @@ def update_otp_try_count(
         .execute()
     )
 
+    if not response.data:
+        return None
+
     return response.data[0]

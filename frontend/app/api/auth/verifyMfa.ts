@@ -2,7 +2,7 @@
 import { API_BASE_URL } from "../client/apiClient"
 import { MfaVerifyFrontType } from "../../types/authTypes"
 import { toMfaVerifyRequest } from "../../mapper/authMapper"
-
+import { ApiError } from "../../types/apiError"
 
 // OTP認証
 export async function verifyMfa(data: MfaVerifyFrontType) {
@@ -22,9 +22,9 @@ export async function verifyMfa(data: MfaVerifyFrontType) {
 
     const result = await response.json()
 
-    if (!response.ok) {
-        throw new Error(result.detail)
-    }
+if (!response.ok) {
+    throw new ApiError(response.status, result.detail ?? "Unknown error")
+}
 
 
 }

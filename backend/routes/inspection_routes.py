@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from fastapi import Depends, Response
 from schemas.session_schemas import BackendSession
 from auth.get_current_session import get_current_session
-from auth.check_permission import check_permission
+from checks.check_permission import check_permission
 #web socket
 from websocket.connection_manager import connection_manager
 #CRUD

@@ -1,4 +1,3 @@
-
 from supabase import Client
 
 
@@ -11,8 +10,12 @@ def fetch_active_otp(client: Client, user_id: str):
         .select("*")
         .eq("user_id", user_id)
         .eq("used", False)
-        .maybe_single()
+        .order("created_at", desc=True)
+        .limit(1)
         .execute()
     )
 
-    return response.data
+    if not response.data:
+        return None
+
+    return response.data[0]

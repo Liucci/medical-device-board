@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-
+from datetime import datetime
 class UserResponse(BaseModel):
     id: str
     hospital_id: str
@@ -44,3 +44,13 @@ class UserManagementResponse(BaseModel):
     is_active: bool
     created_at: str
     updated_at: str
+
+
+    # MFAログイン判定専用
+class MfaLoginUser(BaseModel):
+    id: str
+    email: str
+    hospital_id: str
+    is_active: bool
+    otp_try_count: int = 0
+    otp_lock_until: datetime | None = None

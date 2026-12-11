@@ -1,13 +1,14 @@
-
 "use client"
 
 import { useEffect, useState } from "react"
 import CommonModal from "../common/CommonModal"
+import { parseMfaError } from "../../utils/parseMfaError"
 
 type Props = {
     isOpen: boolean
     email: string
     onClose: () => void
+    onFatalError: (message: string) => void
     onVerify: (otp: string) => Promise<void>
     onResend: () => Promise<void>
 }
@@ -16,6 +17,7 @@ export default function MfaOtpModal({
     isOpen,
     email,
     onClose,
+    onFatalError,
     onVerify,
     onResend,
 }: Props) {
@@ -32,7 +34,10 @@ export default function MfaOtpModal({
         setMessage("")
     }, [isOpen])
 
-    const handleVerify = async () => {
+    const handleVerify = async (e?: React.FormEvent) => {
+        e?.preventDefault()
+        if (isVerifying || isResending) return
+
         setError("")
         setMessage("")
 
@@ -46,13 +51,21 @@ export default function MfaOtpModal({
         try {
             await onVerify(otp)
         } catch (err) {
-            setError(err instanceof Error ? err.message : "認証に失敗しました")
+            setOtp("")
+            const parsed = parseMfaError(err)
+            if (parsed.keepModal) {
+                setError(parsed.message)
+            } else {
+                onFatalError(parsed.message)
+            }
         } finally {
             setIsVerifying(false)
         }
     }
 
     const handleResend = async () => {
+        if (isVerifying || isResending) return
+
         setError("")
         setMessage("")
         setIsResending(true)
@@ -60,9 +73,14 @@ export default function MfaOtpModal({
         try {
             await onResend()
             setOtp("")
-            setMessage("認証コードを再送信しました")
+            setMessage("新しい認証コードを再送信しました")
         } catch (err) {
-            setError(err instanceof Error ? err.message : "再送信に失敗しました")
+            const parsed = parseMfaError(err)
+            if (parsed.keepModal) {
+                setError(parsed.message)
+            } else {
+                onFatalError(parsed.message)
+            }
         } finally {
             setIsResending(false)
         }
@@ -77,7 +95,7 @@ export default function MfaOtpModal({
             closeOnEscape={false}
             maxWidth="max-w-md"
         >
-            <div className="space-y-5 p-5 sm:p-6">
+            <form onSubmit={handleVerify} className="space-y-5 p-5 sm:p-6">
                 <div className="text-center">
                     <p className="text-sm text-slate-700">
                         登録メールアドレスに送信した
@@ -116,8 +134,7 @@ export default function MfaOtpModal({
                 )}
 
                 <button
-                    type="button"
-                    onClick={handleVerify}
+                    type="submit"
                     disabled={isVerifying || isResending || otp.length !== 6}
                     className="h-12 w-full rounded-xl bg-teal-700 text-sm font-bold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -134,7 +151,7 @@ export default function MfaOtpModal({
                         {isResending ? "再送信中..." : "認証コードを再送信"}
                     </button>
                 </div>
-            </div>
+            </form>
         </CommonModal>
     )
 }
