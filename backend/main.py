@@ -249,6 +249,12 @@ from transactions.mfa.verify_supa_auth_transaction import verify_supa_auth_trans
 from mfa.update_otp_try_count import update_otp_try_count
 from mfa.update_otp_lock import update_otp_lock
 
+#user login history
+from common.get_ip_and_user_agent import get_ip_and_user_agent
+from user_login_histories.add_user_login_history import add_user_login_history
+from user_login_histories.fetch_user_login_histories import fetch_user_login_histories
+from user_login_histories.fetch_user_login_histories import fetch_user_login_histories
+
 from dotenv import load_dotenv
 load_dotenv()
 #本番環境、開発環境判定用APP_ENVを取得し判定する
@@ -424,6 +430,7 @@ def resend_mfa_route(
 def verify_mfa_route(
     body: MfaVerifyRequest,
     response: Response,
+    request: Request,
     session_id: str | None = Cookie(default=None),
 ):
     print("verify_mfa_route")
@@ -504,6 +511,22 @@ def verify_mfa_route(
     delete_session(session_id)
     set_session_cookie(response, new_session_id)
 
+    # 7. ログイン履歴保存
+    try:
+        ip_address, user_agent = get_ip_and_user_agent(request)
+        add_user_login_history(
+            client=admin_client,
+            user_id=current_user.id,
+            hospital_id=current_user.hospital_id,
+            display_name=current_user.display_name,
+            session_id=new_session_id,
+            event_type="login",
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+    except Exception as e:
+        print("Failed to record login history:", e)
+
     return {
         "success": True,
     }
@@ -533,12 +556,32 @@ def cancel_mfa_route(
 
 @app.post("/logout")
 def logout_route(
-                    response: Response,
-                    session_id: str | None = Cookie(default=None),
+    request: Request,
+    response: Response,
+    session_id: str | None = Cookie(default=None),
 ):
-    return logout(
-                    response=response,
+    if session_id:
+        session = fetch_session(session_id)
+        #logout時にaccess token期限切れでも履歴が残るように、admin clientを使う
+        if isinstance(session, BackendSession):
+            try:
+                ip_address, user_agent = get_ip_and_user_agent(request)
+                add_user_login_history(
+                    client = get_admin_client(),
+                    user_id=session.user_id,
+                    hospital_id=session.hospital_id,
+                    display_name=session.display_name,
                     session_id=session_id,
+                    event_type="logout",
+                    ip_address=ip_address,
+                    user_agent=user_agent,
+                )
+            except Exception as e:
+                print("Failed to record logout history:", e)
+
+    return logout(
+        response=response,
+        session_id=session_id,
     )
 
 
@@ -1313,6 +1356,20 @@ def get_histories(
                                 hospital_id=session.hospital_id
                                )
     return histories
+
+@app.get("/user-login-histories")
+def get_user_login_histories(
+    session: BackendSession = Depends(get_current_session),
+):
+    check_permission(
+        current_user=session,
+        allowed_roles=["admin"],
+    )
+
+    return fetch_user_login_histories(
+        client=session.client,
+        hospital_id=session.hospital_id,
+    )
 
 
 #stock_area追加用API

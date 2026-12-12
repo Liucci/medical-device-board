@@ -1,9 +1,13 @@
 "use client"
 import { memo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Plus, History, Settings, FileText, LogOut, UserPlus,
-          UserCircle, ClipboardCheck, ChevronLeft, ChevronRight, Menu, X,Mail
-       } from "lucide-react"
+import {
+  Plus, History, Settings, FileText, LogOut, UserPlus,
+  UserCircle, ClipboardCheck, ChevronLeft, ChevronRight, Menu, X, Mail, KeyRound
+} from "lucide-react"
+import UserLoginHistoryModal from "./modals/UserLoginHistoryModal"
+import { UserLoginHistoryType } from "../types/userLoginHistoryTypes"
+import { fetchUserLoginHistoriesFromApi } from "../api/userLoginHistories/fetchUserLoginHistories"
 import { StockAreaType } from "../types/stockTypes"
 import { DeviceTypeType } from "../types/deviceTypeTypes"
 import { DeviceModelType } from "../types/deviceModelTypes"
@@ -118,6 +122,8 @@ function ButtonPanel({
   const [openAccountInfoModal, setOpenAccountInfoModal] = useState(false)
   const [openHospitalSettingsModal, setOpenHospitalSettingsModal] = useState(false)
   const [openInspectionResultModal, setOpenInspectionResultModal] = useState(false)
+  const [openUserLoginHistoryModal, setOpenUserLoginHistoryModal] = useState(false)
+  const [userLoginHistories, setUserLoginHistories] = useState<UserLoginHistoryType[]>([])
   const [inspections, setInspections] = useState<Inspection[]>([])
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -172,6 +178,23 @@ function ButtonPanel({
     }
   }
 
+  const openUserLoginHistory = async () => {
+    if (!checkAdminPermission()) return
+    try {
+      await executeWithErrorAndLoading({
+        setLoading,
+        action: async () => {
+          const data = await fetchUserLoginHistoriesFromApi()
+          setUserLoginHistories(data)
+          setOpenUserLoginHistoryModal(true)
+        },
+      })
+    } catch (error) {
+      console.error("failed to fetch user login histories:", error)
+      alert("ログイン履歴の取得に失敗しました")
+    }
+  }
+
   return (
     <>
       {/* ========================================================= */}
@@ -201,6 +224,7 @@ function ButtonPanel({
           <div className="flex flex-col gap-1">
             <ButtonGrid onAdd={() => { setIsPanelOpen(false); OpenModal() }} title="新規" icon={<Plus size={13} />} />
             <ButtonGrid onAdd={() => { setIsPanelOpen(false); openHistory() }} title="履歴" icon={<History size={13} />} />
+            <ButtonGrid onAdd={() => { setIsPanelOpen(false); openUserLoginHistory() }} title="ログイン履歴" titleSize="text-[9px]" icon={<KeyRound size={13} />} />
             <ButtonGrid onAdd={() => { setIsPanelOpen(false); openSettings() }} title="設定" icon={<Settings size={13} />} />
             <ButtonGrid onAdd={() => { setIsPanelOpen(false); openDeviceList() }} title="一覧" icon={<FileText size={13} />} />
             <ButtonGrid onAdd={() => { setIsPanelOpen(false); openInspectionResult() }} title="点検結果" icon={<ClipboardCheck size={13} />} />
@@ -252,6 +276,7 @@ function ButtonPanel({
             <div className="grid grid-cols-4 gap-1.5">
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); OpenModal() }} title="新規" icon={<Plus size={14} />} />
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); openHistory() }} title="履歴" icon={<History size={14} />} />
+              <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); openUserLoginHistory() }} title="ログイン履歴" icon={<KeyRound size={14} />} />
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); openSettings() }} title="設定" icon={<Settings size={14} />} />
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); openDeviceList() }} title="一覧" icon={<FileText size={14} />} />
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); openInspectionResult() }} title="点検結果" icon={<ClipboardCheck size={14} />} />
@@ -313,6 +338,14 @@ function ButtonPanel({
           onClose={() => setOpenHistoryModal(false)}
           histories={histories}
           hospitalSettings={hospitalSettings}
+        />
+      )}
+
+      {openUserLoginHistoryModal && (
+        <UserLoginHistoryModal
+          isOpen={openUserLoginHistoryModal}
+          onClose={() => setOpenUserLoginHistoryModal(false)}
+          histories={userLoginHistories}
         />
       )}
 
