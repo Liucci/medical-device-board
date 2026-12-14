@@ -3,7 +3,7 @@ import { memo, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   Plus, History, Settings, FileText, LogOut, UserPlus,
-  UserCircle, ClipboardCheck, ChevronLeft, ChevronRight, Menu, X, Mail, KeyRound
+  UserCircle, ClipboardCheck, ChevronLeft, ChevronRight, Menu, X, Mail, KeyRound, CircleHelp
 } from "lucide-react"
 import UserLoginHistoryModal from "./modals/UserLoginHistoryModal"
 import { UserLoginHistoryType } from "../types/userLoginHistoryTypes"
@@ -233,6 +233,7 @@ function ButtonPanel({
 
             <ButtonGrid onAdd={() => { setIsPanelOpen(false); setOpenAccountInfoModal(true) }} title="アカウント" icon={<UserCircle size={13} />} />
             <ButtonGrid onAdd={() => {setIsPanelOpen(false); saveDashboardCache() ;router.push("/contact")}}title="問い合わせ"icon={<Mail size={13} />}/>
+            <ButtonGrid onAdd={() => { setIsPanelOpen(false); window.open("https://help.devix.jp/", "_blank", "noopener,noreferrer") }} title="使い方" icon={<CircleHelp size={13} />} />
           </div>
         </div>
       </div>
@@ -284,6 +285,7 @@ function ButtonPanel({
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); handleLogout() }} title="終了" icon={<LogOut size={14} />} />
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); setOpenAccountInfoModal(true) }} title="アカウント" icon={<UserCircle size={14} />} />
               <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); saveDashboardCache(); router.push("/contact") }} title="問い合わせ" icon={<Mail size={14} />}/>
+              <ButtonGrid onAdd={() => { setIsMobileMenuOpen(false); window.open("https://help.devix.jp/", "_blank", "noopener,noreferrer") }} title="使い方" icon={<CircleHelp size={14} />} />
             </div>
           </div>
         </div>
