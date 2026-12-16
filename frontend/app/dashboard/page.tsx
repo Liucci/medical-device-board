@@ -765,6 +765,7 @@ export default function Page() {
             const devices = await getDevicesFromApi()
             setDeviceList(devices.map(normalizeDevice))
             setStockLastUpdated(await fetchStockLastUpdated())
+            setWardLastUpdated(await fetchWardLastUpdated()) 
           },
         })
       },
@@ -795,6 +796,8 @@ export default function Page() {
             setDeviceList(devices.map(normalizeDevice))
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
             setTasks(tasks.map(normalizeMaintenanceTask))
+            setStockLastUpdated(await fetchStockLastUpdated())  // 追加
+            setWardLastUpdated(await fetchWardLastUpdated())   
           },
         })
       },
@@ -805,15 +808,17 @@ export default function Page() {
           setLoading: setIsSyncing,
           action: async () => {
             const [devices, rooms, tasks, roomInfections] = await Promise.all([
-              getDevicesFromApi(),
-              getRoomsFromApi(),
-              getTasksFromApi(),
-              getRoomInfectionsFromApi()
-            ])
+                          getDevicesFromApi(),
+                          getRoomsFromApi(),
+                          getTasksFromApi(),
+                          getRoomInfectionsFromApi()
+                          ])
             setDeviceList(devices.map(normalizeDevice))
             setRooms(rooms.map(normalizeRoom))
             setTasks(tasks.map(normalizeMaintenanceTask))
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
+            setStockLastUpdated(await fetchStockLastUpdated())  // 追加
+            setWardLastUpdated(await fetchWardLastUpdated())   
           },
         })
       },
@@ -829,6 +834,8 @@ export default function Page() {
             ])
             setWards(wards.map(normalizeWard))
             setWardInfections(wardInfections.map(normalizeWardInfection))
+            setStockLastUpdated(await fetchStockLastUpdated())  // 追加
+            setWardLastUpdated(await fetchWardLastUpdated())   
           },
         })
       },
@@ -840,6 +847,8 @@ export default function Page() {
           action: async () => {
             const rooms = await getRoomsFromApi()
             setRooms(rooms.map(normalizeRoom))
+            setStockLastUpdated(await fetchStockLastUpdated())  // 追加
+            setWardLastUpdated(await fetchWardLastUpdated())   
           },
         })
       },
@@ -851,6 +860,8 @@ export default function Page() {
           action: async () => {
             const stockAreas = await getStockAreasFromApi()
             setStockAreas(stockAreas.map(normalizeStockArea))
+            setStockLastUpdated(await fetchStockLastUpdated())  // 追加
+            setWardLastUpdated(await fetchWardLastUpdated())   
           },
         })
       },
@@ -861,6 +872,8 @@ export default function Page() {
           setLoading: setIsSyncing,
           action: async () => {
             await refreshTodayInspectionsOnly()
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
           },
         })
       },
@@ -872,7 +885,11 @@ export default function Page() {
           action: async () => {
             const settings = await fetchHospitalSettingsTransaction()
             setHospitalSettings(settings)
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
+
           },
+          
         })
       },
 
@@ -895,6 +912,9 @@ export default function Page() {
           action: async () => {
             const deviceTypes = await getDeviceTypesFromApi()
             setDeviceTypes(deviceTypes.map(normalizeDeviceType))
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
+
           },
         })
       },
@@ -906,6 +926,9 @@ export default function Page() {
           action: async () => {
             const deviceModels = await getDeviceModelsFromApi()
             setDeviceModels(deviceModels.map(normalizeDeviceModel))
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
+
           },
         })
       },
@@ -917,6 +940,9 @@ export default function Page() {
           action: async () => {
             const maintenanceTypes = await getMaintenanceTypesFromApi()
             setMaintenanceTypes(maintenanceTypes.map(normalizeMaintenanceType))
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
+
           },
         })
       },
@@ -939,6 +965,9 @@ export default function Page() {
             setInfectionTypes(infectionTypes.map(normalizeInfectionType))
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
             setWardInfections(wardInfections.map(normalizeWardInfection))
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
+
           },
         })
       },
@@ -950,6 +979,9 @@ export default function Page() {
           action: async () => {
             const roomInfections = await getRoomInfectionsFromApi()
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
+            setStockLastUpdated(await fetchStockLastUpdated()) 
+            setWardLastUpdated(await fetchWardLastUpdated())   
+
           },
         })
       },
