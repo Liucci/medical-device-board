@@ -5,6 +5,8 @@ import { API_BASE_URL } from "../../client/apiClient"
 export const getInspectionChecklistItemsWithOptionsFromApi = async (
     checklistId: number
 ) => {
+    console.log("getInspectionChecklistItemsWithOptionsFromApi")
+
     const response = await fetch(
         `${API_BASE_URL}/inspection-checklist-items-with-options/${checklistId}`,
         {
