@@ -8,19 +8,30 @@ class ConnectionManager:
     def __init__(self):
         self.active_connections: dict[str, dict[str, dict[str, Any]]] = {}
 
-    async def connect(self, websocket: WebSocket, session_id: str, user_id: str, hospital_id: str) -> str:
+    async def connect(
+                        self,
+                        websocket: WebSocket,
+                        session_id: str,
+                        user_id: str,
+                        hospital_id: str
+                        ) -> str:
         await websocket.accept()
         connection_id = str(uuid4())
         if hospital_id not in self.active_connections:
             self.active_connections[hospital_id] = {}
+
         self.active_connections[hospital_id][connection_id] = {
-            "session_id": session_id,
-            "user_id": user_id,
-            "websocket": websocket
+                    "session_id": session_id,
+                    "user_id": user_id,
+                    "websocket": websocket
         }
         return connection_id
 
-    def disconnect(self, connection_id: str, hospital_id: str) -> None:
+    def disconnect(
+                    self,
+                    connection_id: str,
+                    hospital_id: str
+                    ) -> None:
         hospital_connections = self.active_connections.get(hospital_id)
         if not hospital_connections:
             return
@@ -28,7 +39,11 @@ class ConnectionManager:
         if not hospital_connections:
             del self.active_connections[hospital_id]
 
-    async def broadcast_to_hospital(self, hospital_id: str, message: dict[str, Any]) -> None:
+    async def broadcast_to_hospital(
+                                    self,
+                                    hospital_id: str,
+                                    message: dict[str, Any]
+                                    ) -> None:
         hospital_connections = self.active_connections.get(hospital_id)
         if not hospital_connections:
             return

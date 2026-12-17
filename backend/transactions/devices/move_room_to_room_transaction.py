@@ -7,6 +7,7 @@ from schemas.room_schemas import ( ClearRoomPatientRequest,
                                     UpdateRoomPatientRequest)
 from transactions.histories.create_device_history import (create_device_history)
 from transactions.room_infections.move_room_infections import move_room_infections
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 def move_room_to_room_transaction(
                                     client:Client,
                                     device: MoveDeviceRequest,
@@ -63,4 +64,12 @@ def move_room_to_room_transaction(
                               action_type=action_type,
                               message=message
                            )
+    update_area_last_updated_transaction(
+                                          client=client,
+                                          hospital_id=hospital_id,
+                                          stock=False,
+                                          ward=True
+                                          )
+
+    
     return moved_device

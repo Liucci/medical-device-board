@@ -2,7 +2,7 @@ from supabase import Client
 from devices.update_serial_number import update_serial_number
 from schemas.device_schemas import UpdateSerialNumberRequest
 from transactions.histories.create_device_history import (create_device_history)
-
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 def update_serial_number_transaction(
                                         client:Client,
                                         device: UpdateSerialNumberRequest,
@@ -29,4 +29,12 @@ def update_serial_number_transaction(
                         action_type=action_type,
                         message=message
                      )
+    update_area_last_updated_transaction(
+               client=client,
+               hospital_id=hospital_id,
+               stock=(updated_device["status"] == "stock"),
+               ward=(updated_device["status"] == "room")
+   )
+
+    
     return updated_device

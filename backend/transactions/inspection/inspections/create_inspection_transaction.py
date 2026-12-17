@@ -34,6 +34,7 @@ from inspection.inspection_item_categories.fetch_inspection_item_categories impo
     fetch_inspection_item_categories
 )
 from users.fetch_users_by_hospital import fetch_users_by_hospital
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 
 def create_inspection_transaction(
     client: Client,
@@ -162,7 +163,12 @@ def create_inspection_transaction(
                 client=client,
                 result=result_snapshot
             )
-
+        update_area_last_updated_transaction(
+                client=client,
+                hospital_id=hospital_id,
+                stock=(device["status"] == "stock"),
+                ward=(device["status"] == "room")
+                )
         return inspection_response
 
     except Exception as e:

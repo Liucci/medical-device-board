@@ -7,7 +7,7 @@ from schemas.room_schemas import ClearRoomPatientRequest
 from devices.fetch_devices import fetch_devices_by_room_id,fetch_device
 from rooms.update_rooms import clear_room_patientname
 from room_infections.delete_room_infections import delete_room_infections_by_room_id
-
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 
 def delete_device_transaction(
                                 client:Client,
@@ -43,6 +43,12 @@ def delete_device_transaction(
                            device=device,
                            hospital_id=hospital_id
                         )
+             update_area_last_updated_transaction(
+                                                   client=client,
+                                                   hospital_id=hospital_id,
+                                                   stock=True,
+                                                   ward=False
+                    )
              return
      
     create_device_history(
@@ -72,6 +78,12 @@ def delete_device_transaction(
                                        room_id=room_id,
                                        hospital_id=hospital_id
                                           )
+    update_area_last_updated_transaction(
+           client=client,
+           hospital_id=hospital_id,
+           stock=False,
+           ward=True
+           )
    #0台の時、患者名と感染情報削除する
     if len(devices) > 0:
             return

@@ -37,8 +37,7 @@ from transactions.invites.get_invite_info_transaction import (get_invite_info_tr
 
 from devices.fetch_devices import (fetch_devices)
 from devices.add_device import (add_device)
-from devices.fetch_stock_last_updated import fetch_stock_last_updated
-from devices.fetch_ward_last_updated import fetch_ward_last_updated
+from area_last_updated.fetch_area_last_updated import fetch_area_last_updated
 from stock_areas.fetch_stock_areas import (fetch_stock_areas)
 from wards.fetch_wards import (fetch_wards)
 from rooms.fetch_rooms import (fetch_rooms)
@@ -83,6 +82,7 @@ from schemas.ward_infection_schemas import (
                                             DeleteWardInfectionsRequest,
                                             UpdateWardInfectionsRequest,
                                         )
+from schemas.area_last_updated_schemas import AreaLastUpdatedResponse
 
 from inits.fetch_init_dashboard import (fetch_init_dashboard)
 
@@ -1466,7 +1466,9 @@ async def update_device_rental_dates_route(
                                             client=session.client,      
                                             device=device,
                                             hospital_id=session.hospital_id,
-                                            user_id=session.user_id
+                                            user_id=session.user_id,
+                                            action_type="update",
+                                            message="レンタル期間を更新"
                                            )
     await connection_manager.broadcast_to_hospital(
                                                 hospital_id=session.hospital_id,
@@ -1755,35 +1757,20 @@ async def move_room_to_room_new_patient_route(
     )
     return moved_device
 
-@app.get("/stock-last-updated")
-def fetch_stock_last_updated_route(
-                                    session: BackendSession = Depends(get_current_session),
-                                    ):
+@app.get("/area-last-updated", response_model=AreaLastUpdatedResponse)
+def fetch_area_last_updated_route(session: BackendSession = Depends(get_current_session)):
+    print("fetch_area_last_updated_route")
 
-    stock_updated_at=fetch_stock_last_updated(
-                                            client=session.client,
-                                            hospital_id=session.hospital_id
-                                            )
-
-    
-    return {
-        "updated_at": stock_updated_at,
-    }
-
-@app.get("/ward-last-updated")
-def fetch_ward_last_updated_route(
-                                    session: BackendSession = Depends(get_current_session),
-                                    ):
-
-    ward_updated_at=fetch_ward_last_updated(
-                                            client=session.client,
-                                            hospital_id=session.hospital_id
-                                            )
-    
-    return {
-        "updated_at": ward_updated_at,
-    }
-
+    area_last_updated = fetch_area_last_updated(
+                                                client=session.client, 
+                                                hospital_id=session.hospital_id
+                                                )
+    if not area_last_updated:
+        return {
+                "stock_updated_at": None, 
+                "ward_updated_at": None
+                }
+    return area_last_updated
 
 
 
