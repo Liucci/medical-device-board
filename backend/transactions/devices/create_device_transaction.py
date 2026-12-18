@@ -4,7 +4,7 @@ from stock_areas.fetch_stock_areas import fetch_stock_area
 from device_types.fetch_device_type import fetch_device_type
 from device_models.fetch_device_models import fetch_device_model
 from schemas.device_schemas import AddDeviceRequest
-
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 
 def create_device_transaction(
                                 client:Client,
@@ -65,4 +65,10 @@ def create_device_transaction(
         )
 
       created_devices.append(created_device)
+      update_area_last_updated_transaction(
+                                            client=client,
+                                            hospital_id=hospital_id,
+                                            stock=(status == "stock"),
+                                            ward=(status == "room")
+      )
     return created_device

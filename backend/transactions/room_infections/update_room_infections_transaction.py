@@ -3,7 +3,7 @@ from room_infections.delete_room_infections import delete_room_infections_by_roo
 from room_infections.fetch_room_infections import fetch_room_infections_by_room_id
 from schemas.room_infection_schemas import AddRoomInfectionRequest,UpdateRoomInfectionsRequest
 from supabase import Client
-
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 def update_room_infections_transaction(
                                        client:Client,
                                        room_infection: UpdateRoomInfectionsRequest, 
@@ -27,7 +27,12 @@ def update_room_infections_transaction(
                             ),
                             hospital_id
                             )
-
+    update_area_last_updated_transaction(
+                                        client=client,
+                                        hospital_id=hospital_id,
+                                        stock=False,
+                                        ward=True
+        )
     return fetch_room_infections_by_room_id(
                                             client, 
                                             room_infection.room_id,

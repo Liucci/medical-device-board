@@ -15,7 +15,7 @@ from room_infections.delete_room_infections import delete_room_infections_by_roo
 from transactions.tasks.create_device_tasks_transaction import (create_device_tasks_transaction)
 from transactions.histories.create_device_history import (create_device_history)
 from transactions.tasks.delete_device_tasks_transaction import delete_device_tasks_transaction
-
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 from schemas.device_schemas import (
                                       MoveDeviceRequest,
                                       UpdateManagementNumberRequest,
@@ -142,4 +142,12 @@ def move_room_to_room_new_patient_transaction(  client:Client,
                             action_type=action_type,
                             message=message
                         )
+    update_area_last_updated_transaction(
+                                          client=client,
+                                          hospital_id=hospital_id,
+                                          stock=False,
+                                          ward=True
+                                          )
+
+    
     return moved_device

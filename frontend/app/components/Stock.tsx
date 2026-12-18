@@ -194,8 +194,8 @@ const isCurrentDragging = draggingDevice?.id === d.id
             managementNumber={d.managementNumber}
             serialNumber={d.serialNumber}
             rentalEndDate={d.rentalEndDate}   
-            //stock areaのインジケーターは非表示に
-            //mAlert={getMAlert(d.id)}
+            
+            mAlert={getMAlert(d.id)}   //stock areaのインジケーターは非表示にしたいときはこれを消す
             cellSize={cellSize}
             isUnderMaintenance={d.isUnderMaintenance}
             standby={d.standby}

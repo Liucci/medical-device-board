@@ -6,7 +6,7 @@ from schemas.ward_infection_schemas import (
     UpdateWardInfectionsRequest
 )
 from supabase import Client
-
+from transactions.area_last_updated.update_area_last_updated_transaction import update_area_last_updated_transaction
 
 def update_ward_infections_transaction(
                                     client:Client,
@@ -34,7 +34,12 @@ def update_ward_infections_transaction(
                                 ),
             hospital_id
         )
-
+    update_area_last_updated_transaction(
+                                            client=client,
+                                            hospital_id=hospital_id,
+                                            stock=False,
+                                            ward=True
+                                        )
     return fetch_ward_infections_by_ward_id(
                                             client, 
                                             ward_infection.ward_id,

@@ -86,18 +86,13 @@ function LowStockPanel({ devices = [], deviceModels = [] }: Props) {
         onClick={() => setIsOpen(!isOpen)}
         className={`h-7 px-2.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs ${
           hasAlert
-            ? "bg-rose-950/70 border-rose-500/80 text-rose-200 hover:bg-rose-900/80"
-            : "bg-[#1e293b] border-slate-700 text-slate-200 hover:bg-[#283548]"
+            ? "bg-rose-600 border-rose-400 text-white hover:bg-rose-500 animate-pulse shadow-[0_0_12px_rgba(225,29,72,0.8)]"
+            : "bg-emerald-950/70 border-emerald-500/80 text-emerald-200 hover:bg-emerald-900/80"
         }`}
         title="機器残数一覧を表示"
       >
         <span className="text-[11px] whitespace-nowrap">機器残数</span>
-        {hasAlert && (
-          <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-mono text-[10px] font-bold animate-pulse flex items-center gap-0.5">
-            <span className="sm:hidden">{alertItems.length}</span>
-            <span className="hidden sm:inline">残少 {alertItems.length}</span>
-          </span>
-        )}
+
         {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
       </button>
 
@@ -107,12 +102,10 @@ function LowStockPanel({ devices = [], deviceModels = [] }: Props) {
           {/* カードヘッダー */}
           <div className="border-b border-slate-100 bg-slate-50 px-3.5 py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Package className="w-4 h-4 text-teal-700" />
               <span className="text-xs font-bold tracking-wide text-slate-800">機器残数サマリー</span>
             </div>
             {hasAlert ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
-                <AlertCircle className="w-3 h-3" />
                 {alertItems.length}機種 不足警告
               </span>
             ) : (
@@ -170,8 +163,6 @@ function LowStockPanel({ devices = [], deviceModels = [] }: Props) {
 
           {/* カードフッター */}
           <div className="border-t border-slate-100 bg-slate-50 px-3.5 py-2 flex items-center justify-between text-[11px] text-slate-400">
-            <span>※安全基準を下回ると赤色強調</span>
-            <span className="font-mono">対象: {summaries.length}型式</span>
           </div>
         </div>
       )}

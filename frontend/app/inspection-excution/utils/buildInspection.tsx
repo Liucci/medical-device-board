@@ -371,6 +371,11 @@ export function buildInspection({
     missingItemIds,
 }: BuildInspectionProps) {
     const groups = getInspectionChecklistItemGroups(items, categories)
+// デバッグ用ログ
+// console.log("items:", items)
+// console.log("categories:", categories)
+// console.log("itemTypes:", itemTypes)
+// console.log("groups:", groups)
 
     return (
         <div className="space-y-6">

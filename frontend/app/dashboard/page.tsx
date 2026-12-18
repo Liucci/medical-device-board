@@ -50,8 +50,9 @@ import { getTasksFromApi } from "../api/tasks/fetchTasks"
 import { getMaintenanceTypesFromApi } from "../api/maintenanceTypes/fetchMaintenanceTypes"
 import { getHistoriesFromApi } from "../api/histories/fetchHistories"
 import { fetchInitDashboard } from "../api/transactions/fetchInitDashboard"
-import { fetchStockLastUpdated } from "../api/devices/fetchStockLastUpdated"
-import { fetchWardLastUpdated } from "../api/devices/fetchWardLastUpdated"
+import { fetchAreaLastUpdated } from "../api/areaLastUpdated/fetchAreaLastUpdated"
+//import { fetchStockLastUpdated } from "../api/devices/fetchStockLastUpdated"
+//import { fetchWardLastUpdated } from "../api/devices/fetchWardLastUpdated"
 import { deleteDeviceTransaction } from "../api/transactions/devices/deleteDeviceTransaction"
 import { updateManagementNumber } from "../api/transactions/devices/updateManagementNumber"
 import { updateSerialNumber } from "../api/transactions/devices/updateSerialNumber"
@@ -148,6 +149,13 @@ export default function Page() {
   const [hospitalSettings, setHospitalSettings] = useState<HospitalSettingsType | null>(null)
   const confirmModal = useConfirmModal()
 
+  //直近の更新した日時データをDBから取得して各エリアの更新日時データstateに格納する関数
+  const refreshAreaLastUpdated = async () => {
+      const areaLastUpdated = await fetchAreaLastUpdated()
+      setStockLastUpdated({ updatedAt: areaLastUpdated.stockUpdatedAt })
+      setWardLastUpdated({ updatedAt: areaLastUpdated.wardUpdatedAt })
+  }
+
   const {
     draggingDevice,
     setDraggingDevice,
@@ -217,9 +225,7 @@ export default function Page() {
             setRoomInfections,
             devices: deviceList
           })
-          const lastUpdated = await fetchStockLastUpdated()
-          setStockLastUpdated(lastUpdated)
-          setWardLastUpdated(lastUpdated)
+          await refreshAreaLastUpdated()
           setInspectionCounts(prev => ({ ...prev, [device.id]: 0 }))
           setTodayInspections(prev => prev.filter(inspection => inspection.deviceId !== device.id))
           setDraggingDevice(null)
@@ -246,7 +252,7 @@ export default function Page() {
           setHistories,
           devices: deviceList
         })
-        setStockLastUpdated(await fetchStockLastUpdated())
+        await refreshAreaLastUpdated()
         setDraggingDevice(null)
       }
     })
@@ -285,8 +291,7 @@ export default function Page() {
           setTasks,
           devices: deviceList
         })
-        setStockLastUpdated(await fetchWardLastUpdated())
-        setWardLastUpdated(await fetchWardLastUpdated())
+        await refreshAreaLastUpdated()
         setTargetWardId(null)
       }
     })
@@ -335,7 +340,7 @@ export default function Page() {
             devices: deviceList
           })
         }
-        setWardLastUpdated(await fetchWardLastUpdated())
+        await refreshAreaLastUpdated()
         setInspectionCounts(prev => ({ ...prev, [pendingDevice.id]: 0 }))
         setTodayInspections(prev => prev.filter(inspection => inspection.deviceId !== pendingDevice.id))
         setTargetWardId(null)
@@ -371,7 +376,7 @@ export default function Page() {
     const room = rooms.find(r => r.id === roomId)
     if (!room) return false
     await updateRoomPatientName({ room: { ...room, patientName: value }, setRooms })
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()
     return true
   }
 
@@ -387,8 +392,7 @@ export default function Page() {
       if (selectedRoomDevice?.id === id) setSelectedRoomDevice(updatedDevice)
       if (selectedDevice?.id === id) setSelectedDevice(updatedDevice)
     }
-    setStockLastUpdated(await fetchStockLastUpdated())
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()
     return true
   }
 
@@ -404,8 +408,7 @@ export default function Page() {
       if (selectedRoomDevice?.id === id) setSelectedRoomDevice(updatedDevice)
       if (selectedDevice?.id === id) setSelectedDevice(updatedDevice)
     }
-    setStockLastUpdated(await fetchStockLastUpdated())
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()    
     return true
   }
 
@@ -421,8 +424,7 @@ export default function Page() {
       if (selectedRoomDevice?.id === id) setSelectedRoomDevice(updatedDevice)
       if (selectedDevice?.id === id) setSelectedDevice(updatedDevice)
     }
-    setStockLastUpdated(await fetchStockLastUpdated())
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()    
     return true
   }
 
@@ -437,11 +439,11 @@ export default function Page() {
     if (updatedDevice) {
       if (selectedRoomDevice?.id === deviceId) {
         setSelectedRoomDevice(updatedDevice)
-        setWardLastUpdated(await fetchWardLastUpdated())
+        await refreshAreaLastUpdated()        
       }
       if (selectedDevice?.id === deviceId) {
         setSelectedDevice(updatedDevice)
-        setStockLastUpdated(await fetchStockLastUpdated())
+        await refreshAreaLastUpdated()      
       }
     }
     return true
@@ -458,11 +460,11 @@ export default function Page() {
     if (updatedDevice) {
       if (selectedRoomDevice?.id === deviceId) {
         setSelectedRoomDevice(updatedDevice)
-        setWardLastUpdated(await fetchWardLastUpdated())
+        await refreshAreaLastUpdated()
       }
       if (selectedDevice?.id === deviceId) {
         setSelectedDevice(updatedDevice)
-        setStockLastUpdated(await fetchStockLastUpdated())
+        await refreshAreaLastUpdated()
       }
     }
     return true
@@ -471,10 +473,10 @@ export default function Page() {
   const toggleDeviceStandby = async (deviceId: number, standby: boolean): Promise<boolean> => {
     if (standby) {
       await startStandby(deviceId)
-      setWardLastUpdated(await fetchWardLastUpdated())
+      await refreshAreaLastUpdated()
     } else {
       await finishStandby(deviceId)
-      setWardLastUpdated(await fetchWardLastUpdated())
+      await refreshAreaLastUpdated()
     }
     const devices = await getDevicesFromApi()
     const normalizedDevices = devices.map(normalizeDevice)
@@ -495,7 +497,7 @@ export default function Page() {
       if (selectedRoomDevice?.id === deviceId) setSelectedRoomDevice(updatedDevice)
       if (selectedDevice?.id === deviceId) setSelectedDevice(updatedDevice)
     }
-    setStockLastUpdated(await fetchStockLastUpdated())
+    await refreshAreaLastUpdated()
     return true
   }
 
@@ -521,7 +523,7 @@ export default function Page() {
 
   const handleCompleteTask = async (task: CompleteMaintenanceTask) => {
     await completeMaintenanceTaskTransaction({ task, setTasks })
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()
     return true
   }
 
@@ -532,13 +534,13 @@ export default function Page() {
 
   const renameMaintenanceTaskDueAt = async (task: UpdateMaintenanceTaskDueAt): Promise<boolean> => {
     await updateMaintenanceTaskDueAtTransaction({ task, setTasks })
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()
     return true
   }
 
   const cancelTask = async (task: CancelMaintenanceTask): Promise<boolean> => {
     await cancelMaintenanceTaskTransaction({ task, setTasks })
-    setWardLastUpdated(await fetchWardLastUpdated())
+    await refreshAreaLastUpdated()
     return true
   }
 
@@ -762,7 +764,7 @@ export default function Page() {
           action: async () => {
             const devices = await getDevicesFromApi()
             setDeviceList(devices.map(normalizeDevice))
-            setStockLastUpdated(await fetchStockLastUpdated())
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -774,8 +776,7 @@ export default function Page() {
           action: async () => {
             const devices = await getDevicesFromApi()
             setDeviceList(devices.map(normalizeDevice))
-            setStockLastUpdated(await fetchStockLastUpdated())
-            setWardLastUpdated(await fetchWardLastUpdated())
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -793,6 +794,7 @@ export default function Page() {
             setDeviceList(devices.map(normalizeDevice))
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
             setTasks(tasks.map(normalizeMaintenanceTask))
+            await refreshAreaLastUpdated()            
           },
         })
       },
@@ -803,15 +805,16 @@ export default function Page() {
           setLoading: setIsSyncing,
           action: async () => {
             const [devices, rooms, tasks, roomInfections] = await Promise.all([
-              getDevicesFromApi(),
-              getRoomsFromApi(),
-              getTasksFromApi(),
-              getRoomInfectionsFromApi()
-            ])
+                          getDevicesFromApi(),
+                          getRoomsFromApi(),
+                          getTasksFromApi(),
+                          getRoomInfectionsFromApi()
+                          ])
             setDeviceList(devices.map(normalizeDevice))
             setRooms(rooms.map(normalizeRoom))
             setTasks(tasks.map(normalizeMaintenanceTask))
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
+            await refreshAreaLastUpdated()          
           },
         })
       },
@@ -827,6 +830,7 @@ export default function Page() {
             ])
             setWards(wards.map(normalizeWard))
             setWardInfections(wardInfections.map(normalizeWardInfection))
+            await refreshAreaLastUpdated()          
           },
         })
       },
@@ -838,6 +842,7 @@ export default function Page() {
           action: async () => {
             const rooms = await getRoomsFromApi()
             setRooms(rooms.map(normalizeRoom))
+            await refreshAreaLastUpdated()          
           },
         })
       },
@@ -849,6 +854,7 @@ export default function Page() {
           action: async () => {
             const stockAreas = await getStockAreasFromApi()
             setStockAreas(stockAreas.map(normalizeStockArea))
+            await refreshAreaLastUpdated()          
           },
         })
       },
@@ -859,6 +865,7 @@ export default function Page() {
           setLoading: setIsSyncing,
           action: async () => {
             await refreshTodayInspectionsOnly()
+            await refreshAreaLastUpdated()          
           },
         })
       },
@@ -870,7 +877,9 @@ export default function Page() {
           action: async () => {
             const settings = await fetchHospitalSettingsTransaction()
             setHospitalSettings(settings)
+            await refreshAreaLastUpdated()
           },
+          
         })
       },
 
@@ -893,6 +902,7 @@ export default function Page() {
           action: async () => {
             const deviceTypes = await getDeviceTypesFromApi()
             setDeviceTypes(deviceTypes.map(normalizeDeviceType))
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -904,6 +914,7 @@ export default function Page() {
           action: async () => {
             const deviceModels = await getDeviceModelsFromApi()
             setDeviceModels(deviceModels.map(normalizeDeviceModel))
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -915,6 +926,7 @@ export default function Page() {
           action: async () => {
             const maintenanceTypes = await getMaintenanceTypesFromApi()
             setMaintenanceTypes(maintenanceTypes.map(normalizeMaintenanceType))
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -937,6 +949,7 @@ export default function Page() {
             setInfectionTypes(infectionTypes.map(normalizeInfectionType))
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
             setWardInfections(wardInfections.map(normalizeWardInfection))
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -948,6 +961,7 @@ export default function Page() {
           action: async () => {
             const roomInfections = await getRoomInfectionsFromApi()
             setRoomInfections(roomInfections.map(normalizeRoomInfection))
+            await refreshAreaLastUpdated()
           },
         })
       },
@@ -1014,12 +1028,7 @@ export default function Page() {
 
             applyDashboardData(data)
             setDashboardCache(data)
-
-            const stockLastUpdated = await fetchStockLastUpdated()
-            const wardLastUpdated = await fetchWardLastUpdated()
-
-            setStockLastUpdated(stockLastUpdated)
-            setWardLastUpdated(wardLastUpdated)
+            await refreshAreaLastUpdated()
           },
         })
       } catch (error) {
@@ -1077,10 +1086,7 @@ export default function Page() {
           if (!data) return
           setDashboardCache(data)
           applyDashboardData(data)
-          const stockLastUpdated = await fetchStockLastUpdated()
-          const wardLastUpdated = await fetchWardLastUpdated()
-          setStockLastUpdated(stockLastUpdated)
-          setWardLastUpdated(wardLastUpdated)
+          await refreshAreaLastUpdated()
         },
       })
     }
