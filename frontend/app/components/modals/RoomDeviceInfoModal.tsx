@@ -333,96 +333,70 @@ export default function RoomDeviceInfoModal({
           </button>
         }
       >
-        <div className="h-full w-full bg-slate-50 p-3 sm:p-4">
-          <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
-            <div className="order-2 min-h-0 lg:order-1 lg:col-span-6 lg:overflow-y-auto">
-              <div className="space-y-4">
-                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                  <div className="border-b border-slate-700 bg-slate-900 px-4 py-3 sm:px-5">
-                    <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
-                      <span>{selectedRoomDevice.assetType}</span>
-                      <span className="text-slate-600">/</span>
-                      <span className="font-mono text-slate-300">
-                        {managementNumber ? `管理番号 ${managementNumber}` : "管理番号未設定"}
-                      </span>
-                    </div>
-                    <h3 className="truncate text-base font-bold text-white sm:text-lg">
-                      {typeName}
-                      <span className="ml-2 font-normal text-slate-300">{modelName}</span>
-                    </h3>
-                  </div>
+        <div className="flex h-full w-full flex-col gap-4 bg-slate-50 p-3 sm:p-4">
+            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-700 bg-slate-900 px-4 py-3 sm:px-5">
+                <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
+                  <span>{selectedRoomDevice.assetType}</span>
+                  <span className="text-slate-600">/</span>
+                  <span className="font-mono text-slate-300">
+                    {managementNumber ? `管理番号 ${managementNumber}` : "管理番号未設定"}
+                  </span>
+                </div>
+                <h3 className="truncate text-base font-bold text-white sm:text-lg">
+                  {typeName}
+                  <span className="ml-2 font-normal text-slate-300">{modelName}</span>
+                <span className="ml-3 text-sm font-bold text-teal-300">{wardName}<span className="mx-1 text-slate-500">/</span>{roomName}</span>
+                </h3>
+              </div>
 
-                  <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-                    <div className="border-r border-slate-200 px-4 py-2.5 sm:px-5">
-                      <div className="text-[10px] font-semibold tracking-wide text-slate-500">現在の位置</div>
-                      <div className="mt-0.5 truncate text-sm font-bold text-slate-900">
-                        {wardName}<span className="mx-1 text-slate-300">/</span>{roomName}
-                      </div>
-                    </div>
-                    <div className="px-4 py-2.5 sm:px-5">
-                      <div className="text-[10px] font-semibold tracking-wide text-slate-500">稼働状態</div>
-                      <div className={`mt-0.5 text-sm font-bold ${standby ? "text-amber-700" : "text-emerald-700"}`}>
-                        {standby ? "待機中" : "通常稼働中"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-5">
-                    <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${standby ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
-                      {standby ? "待機中" : "通常稼働中"}
-                    </span>
-                    {deviceTasks.some(task => task.isActive && !task.completedAt && new Date(task.dueAt) < new Date()) && (
-                      <span className="rounded-md border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">保守期限超過あり</span>
-                    )}
-                    {deviceTodayInspections.length === 0 && (
-                      <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">本日の点検未実施</span>
-                    )}
-                  </div>
-
-                  {(() => {
-                    const isRental = selectedRoomDevice.assetType === "レンタル" || selectedRoomDevice.assetType === "代替機"
-                    let rentalAlert = ""
-                    let isOverdue = false
-                    if (isRental && rentalEndDate) {
-                      const today = new Date()
-                      const end = new Date(rentalEndDate)
-                      today.setHours(0, 0, 0, 0)
-                      end.setHours(0, 0, 0, 0)
-                      const diff = end.getTime() - today.getTime()
-                      const days = Math.ceil(diff / (1000 * 60 * 60 * 24))
-                      if (days < 0) {
-                        rentalAlert = `返却期限超過（${Math.abs(days)}日遅れ）`
-                        isOverdue = true
-                      } else if (days === 0) {
-                        rentalAlert = "本日返却期限"
-                        isOverdue = true
-                      } else if (days <= 2) {
-                        rentalAlert = `返却まで${days}日`
-                      }
-                    }
-                    if (!isOverdue && !isStandbyOverOneMonth && !rentalAlert) return null
-                    return (
-                      <div className={`border-b px-4 py-3 sm:px-5 ${isOverdue ? "border-rose-300 bg-rose-50" : "border-amber-300 bg-amber-50"}`}>
-                        <div className="flex items-start gap-2.5">
-                          <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${isOverdue ? "text-rose-600" : "text-amber-600"}`} />
-                          <div className="min-w-0 text-xs leading-relaxed">
-                            <div className={`font-bold ${isOverdue ? "text-rose-900" : "text-amber-900"}`}>
-                              {isOverdue ? "重要アラート" : isStandbyOverOneMonth ? "長期待機" : "返却予定"}
-                            </div>
-                            <div className={isOverdue ? "text-rose-800" : "text-amber-800"}>
-                              {isOverdue
-                                ? `${rentalAlert}。契約更新または返却手続きを確認してください。`
-                                : isStandbyOverOneMonth
-                                  ? "スタンバイ開始から1ヶ月経過しています。動作点検または中央倉庫への返却を確認してください。"
-                                  : rentalAlert}
-                            </div>
-                          </div>
+              {(() => {
+                const isRental = selectedRoomDevice.assetType === "レンタル" || selectedRoomDevice.assetType === "代替機"
+                let rentalAlert = ""
+                let isOverdue = false
+                if (isRental && rentalEndDate) {
+                  const today = new Date()
+                  const end = new Date(rentalEndDate)
+                  today.setHours(0, 0, 0, 0)
+                  end.setHours(0, 0, 0, 0)
+                  const diff = end.getTime() - today.getTime()
+                  const days = Math.ceil(diff / (1000 * 60 * 60 * 24))
+                  if (days < 0) {
+                    rentalAlert = `返却期限超過（${Math.abs(days)}日遅れ）`
+                    isOverdue = true
+                  } else if (days === 0) {
+                    rentalAlert = "本日返却期限"
+                    isOverdue = true
+                  } else if (days <= 2) {
+                    rentalAlert = `返却まで${days}日`
+                  }
+                }
+                if (!isOverdue && !isStandbyOverOneMonth && !rentalAlert) return null
+                return (
+                  <div className={`border-b px-4 py-3 sm:px-5 ${isOverdue ? "border-rose-300 bg-rose-50" : "border-amber-300 bg-amber-50"}`}>
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${isOverdue ? "text-rose-600" : "text-amber-600"}`} />
+                      <div className="min-w-0 text-xs leading-relaxed">
+                        <div className={`font-bold ${isOverdue ? "text-rose-900" : "text-amber-900"}`}>
+                          {isOverdue ? "重要アラート" : isStandbyOverOneMonth ? "長期待機" : "返却予定"}
+                        </div>
+                        <div className={isOverdue ? "text-rose-800" : "text-amber-800"}>
+                          {isOverdue
+                            ? `${rentalAlert}。契約更新または返却手続きを確認してください。`
+                            : isStandbyOverOneMonth
+                              ? "スタンバイ開始から1ヶ月経過しています。動作点検または中央倉庫への返却を確認してください。"
+                              : rentalAlert}
                         </div>
                       </div>
-                    )
-                  })()}
-                </section>
+                    </div>
+                  </div>
+                )
+              })()}
+            </section>
 
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto lg:grid lg:grid-cols-12 lg:overflow-hidden">
+            <div className="order-2 shrink-0 lg:order-1 lg:col-span-6 lg:min-h-0 lg:overflow-y-auto">
+              <div className="space-y-4">
                 <section className="rounded-xl border border-teal-200 bg-white shadow-sm">
                   <div className="flex items-center justify-between border-b border-teal-100 px-4 py-3 sm:px-5">
                     <div>
@@ -658,7 +632,7 @@ export default function RoomDeviceInfoModal({
               </div>
             </div>
 
-            <div className="order-1 min-h-0 lg:order-2 lg:col-span-6 lg:overflow-y-auto">
+            <div className="order-1 shrink-0 lg:order-2 lg:col-span-6 lg:min-h-0 lg:overflow-y-auto">
               <div className="space-y-4">
                 <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
@@ -706,13 +680,13 @@ export default function RoomDeviceInfoModal({
                     </div>
                   </div>
 
-                  <div className="space-y-2 p-3 sm:p-4">
+                  <div className="max-h-[45vh] space-y-2 overflow-y-auto p-3 sm:p-4">
                     {deviceTasks.length === 0 ? (
                       <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-400">
                         登録タスクはありません
                       </div>
                     ) : (
-                      deviceTasks.map((task) => {
+                      [...deviceTasks].sort((a, b) => Number(!(a.isActive && !a.completedAt)) - Number(!(b.isActive && !b.completedAt)) || new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()).map((task) => {
                         const type = maintenanceTypes.find((t) => t.id === task.maintenanceTypeId)
                         const isCompleted = task.completedAt !== null && task.completedAt !== undefined
                         const isCancelled = !task.isActive
@@ -739,6 +713,20 @@ export default function RoomDeviceInfoModal({
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
                                 <div className="text-sm font-bold text-slate-900">{type?.name}</div>
+                                {isCompleted ? (
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
+                                    <span>
+                                      {type?.dependDeviceStatus === "room"
+                                        ? "使用中メンテナンス"
+                                        : type?.dependDeviceStatus === "stock"
+                                          ? "保管中メンテナンス"
+                                          : "定期メンテナンス"}
+                                    </span>
+                                    <span className="font-medium">実施日</span>
+                                    <span className="font-mono font-bold text-slate-700">{new Date(task.completedAt as string).toLocaleDateString("ja-JP")}</span>
+                                  </div>
+                                ) : (
+                                <>
                                 <div className="mt-0.5 text-[11px] text-slate-500">
                                   {type?.dependDeviceStatus === "room"
                                     ? "使用中メンテナンス"
@@ -749,14 +737,16 @@ export default function RoomDeviceInfoModal({
                                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                                   <span className="font-medium text-slate-500">期限</span>
                                   <span className="font-mono font-bold text-slate-700">{task.dueAt.slice(0, 10)}</span>
-                                  {days < 0 ? (
+                                  {isPending && (days < 0 ? (
                                     <span className="font-bold text-rose-700">{Math.abs(days)}日超過</span>
                                   ) : days <= 2 ? (
                                     <span className="font-bold text-amber-700">残り{days}日</span>
                                   ) : (
                                     <span className="font-bold text-emerald-700">残り{days}日</span>
-                                  )}
+                                  ))}
                                 </div>
+                                </>
+                                )}
                               </div>
 
                               <div className="flex shrink-0 flex-wrap justify-end gap-1.5">

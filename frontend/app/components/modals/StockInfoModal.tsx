@@ -308,71 +308,43 @@ export default function StockInfoModal({
           </button>
         }
       >
-        <div className="h-full w-full bg-slate-50 p-3 sm:p-4">
-          <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
-            <div className="order-2 min-h-0 lg:order-1 lg:col-span-6 lg:overflow-y-auto">
-              <div className="space-y-4">
-                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                  <div className="border-b border-slate-700 bg-slate-900 px-4 py-3 sm:px-5">
-                    <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
-                      <span>{selectedDevice.assetType}</span>
-                      <span className="text-slate-600">/</span>
-                      <span className="font-mono text-slate-300">
-                        {managementNumber ? `管理番号 ${managementNumber}` : "管理番号未設定"}
-                      </span>
-                    </div>
+        <div className="flex h-full w-full flex-col gap-4 bg-slate-50 p-3 sm:p-4">
+            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-700 bg-slate-900 px-4 py-3 sm:px-5">
+                <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
+                  <span>{selectedDevice.assetType}</span>
+                  <span className="text-slate-600">/</span>
+                  <span className="font-mono text-slate-300">
+                    {managementNumber ? `管理番号 ${managementNumber}` : "管理番号未設定"}
+                  </span>
+                </div>
 
-                    <h3 className="truncate text-base font-bold text-white sm:text-lg">
-                      {typeName}
-                      <span className="ml-2 font-normal text-slate-300">{modelName}</span>
-                    </h3>
-                  </div>
+                <h3 className="truncate text-base font-bold text-white sm:text-lg">
+                  {typeName}
+                  <span className="ml-2 font-normal text-slate-300">{modelName}</span>
+                <span className="ml-3 text-sm font-bold text-teal-300">{stockAreaName}</span>
+                </h3>
+              </div>
 
-                  <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 sm:grid-cols-2">
-                    <div className="border-r border-slate-200 px-4 py-2.5 sm:px-5">
-                      <div className="text-[10px] font-semibold tracking-wide text-slate-500">現在の位置</div>
-                      <div className="mt-0.5 truncate text-sm font-bold text-slate-900">{stockAreaName}</div>
-                    </div>
-
-                    <div className="col-span-2 px-4 py-2.5 sm:col-span-1 sm:px-5">
-                      <div className="text-[10px] font-semibold tracking-wide text-slate-500">稼働状態</div>
-                      <div className={`mt-0.5 text-sm font-bold ${selectedDevice.isUnderMaintenance ? "text-amber-700" : "text-emerald-700"}`}>
-                        {selectedDevice.isUnderMaintenance ? "保守中" : "通常状態"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-5">
-                    <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${selectedDevice.isUnderMaintenance ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
-                      {selectedDevice.isUnderMaintenance ? "保守中" : "通常状態"}
+              {rentalStatus && (
+                <div className={`border-b px-4 py-3 sm:px-5 ${rentalStatus === "返却日超過" ? "border-rose-300 bg-rose-50" : "border-amber-300 bg-amber-50"}`}>
+                  <div className="text-xs font-bold">
+                    <span className={rentalStatus === "返却日超過" ? "text-rose-900" : "text-amber-900"}>
+                      {rentalStatus === "返却日超過" ? "重要アラート" : "返却予定"}
                     </span>
-                    {rentalStatus && (
-                      <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${rentalStatus === "返却日超過" ? "border-rose-300 bg-rose-50 text-rose-700" : "border-amber-300 bg-amber-50 text-amber-800"}`}>{rentalStatus}</span>
-                    )}
-                    {deviceTasks.some(task => task.isActive && !task.completedAt && new Date(task.dueAt) < new Date()) && (
-                      <span className="rounded-md border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">保守期限超過あり</span>
-                    )}
-                    {deviceTodayInspections.length === 0 && (
-                      <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">本日の点検未実施</span>
-                    )}
                   </div>
+                  <div className={`mt-0.5 text-xs ${rentalStatus === "返却日超過" ? "text-rose-800" : "text-amber-800"}`}>
+                    {rentalStatus}
+                    {rentalStatus === "返却日超過" ? "。契約更新または返却手続きを確認してください。" : ""}
+                  </div>
+                </div>
+              )}
 
-                  {rentalStatus && (
-                    <div className={`border-b px-4 py-3 sm:px-5 ${rentalStatus === "返却日超過" ? "border-rose-300 bg-rose-50" : "border-amber-300 bg-amber-50"}`}>
-                      <div className="text-xs font-bold">
-                        <span className={rentalStatus === "返却日超過" ? "text-rose-900" : "text-amber-900"}>
-                          {rentalStatus === "返却日超過" ? "重要アラート" : "返却予定"}
-                        </span>
-                      </div>
-                      <div className={`mt-0.5 text-xs ${rentalStatus === "返却日超過" ? "text-rose-800" : "text-amber-800"}`}>
-                        {rentalStatus}
-                        {rentalStatus === "返却日超過" ? "。契約更新または返却手続きを確認してください。" : ""}
-                      </div>
-                    </div>
-                  )}
+            </section>
 
-                </section>
-
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto lg:grid lg:grid-cols-12 lg:overflow-hidden">
+            <div className="order-2 shrink-0 lg:order-1 lg:col-span-6 lg:min-h-0 lg:overflow-y-auto">
+              <div className="space-y-4">
                 <section className="rounded-xl border border-teal-200 bg-white shadow-sm">
                   <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
                     <div className="flex items-center justify-between gap-3">
@@ -501,7 +473,7 @@ export default function StockInfoModal({
               </div>
             </div>
 
-            <div className="order-1 min-h-0 lg:order-2 lg:col-span-6 lg:overflow-y-auto">
+            <div className="order-1 shrink-0 lg:order-2 lg:col-span-6 lg:min-h-0 lg:overflow-y-auto">
               <div className="space-y-4">
                 <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
@@ -554,14 +526,14 @@ export default function StockInfoModal({
                     </div>
                   </div>
 
-                  <div className="space-y-2 p-4 sm:p-5">
+                  <div className="max-h-[45vh] space-y-2 overflow-y-auto p-4 sm:p-5">
                     {deviceTasks.length === 0 && (
                       <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-400">
                         登録タスクはありません
                       </div>
                     )}
 
-                    {deviceTasks.map((task) => {
+                    {[...deviceTasks].sort((a, b) => Number(!(a.isActive && !a.completedAt)) - Number(!(b.isActive && !b.completedAt)) || new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime()).map((task) => {
                       const type = maintenanceTypes.find((mt) => Number(mt.id) === Number(task.maintenanceTypeId))
                       const status = getStatus(task.dueAt)
                       const isCompleted = task.completedAt !== null && task.completedAt !== undefined
@@ -583,6 +555,20 @@ export default function StockInfoModal({
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0">
                               <div className="truncate text-sm font-bold text-slate-900">{type?.name ?? "不明"}</div>
+                              {isCompleted ? (
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500">
+                                  <span>
+                                    {type?.dependDeviceStatus === "room"
+                                      ? "使用中メンテナンス"
+                                      : type?.dependDeviceStatus === "stock"
+                                        ? "保管中メンテナンス"
+                                        : "定期メンテナンス"}
+                                  </span>
+                                  <span>実施日</span>
+                                  <span className="font-mono font-bold text-slate-700">{new Date(task.completedAt as string).toLocaleDateString("ja-JP")}</span>
+                                </div>
+                              ) : (
+                              <>
                               <div className="mt-1 text-[11px] font-medium text-slate-500">
                                 メンテナンス種類：
                                 {type?.dependDeviceStatus === "room"
@@ -591,12 +577,16 @@ export default function StockInfoModal({
                                     ? "保管中メンテナンス"
                                     : "定期メンテナンス"}
                               </div>
-                              <div className={`mt-2 text-xs font-bold ${status.color === "red" ? "text-rose-700" : status.color === "yellow" ? "text-amber-700" : "text-emerald-700"}`}>
-                                {status.label}
-                              </div>
+                              {isPending && (
+                                <div className={`mt-2 text-xs font-bold ${status.color === "red" ? "text-rose-700" : status.color === "yellow" ? "text-amber-700" : "text-emerald-700"}`}>
+                                  {status.label}
+                                </div>
+                              )}
                               <div className="mt-1 text-[11px] text-slate-500">
                                 期限：{new Date(task.dueAt).toLocaleDateString("ja-JP")}
                               </div>
+                              </>
+                              )}
                             </div>
 
                             <div className="flex shrink-0 flex-wrap gap-2">
