@@ -30,6 +30,8 @@ def update_announcement(
             .update(
                 {
                     "message": request.message,
+                    "title": request.title,
+                    "display_type": request.display_type,
                     "start_at": start_at,
                     "end_at": end_at,
                     "is_active": request.is_active

@@ -25,6 +25,8 @@ export default function CreateAnnouncementModal({
     const initialAnnouncement: CreateAnnouncementFrontType = {
         hospitalIds: [],
         message: "",
+        title: "",
+        displayType: "ticker",
         startAt: "",
         endAt: ""
     }
@@ -83,6 +85,45 @@ export default function CreateAnnouncementModal({
                                     setSelectedHospitalIds={(hospitalIds: string[]) => setAnnouncement({ ...announcement, hospitalIds })}
                                 />
                             </div>
+                            <div className="mb-4">
+                                <label className="mb-2 block text-sm font-semibold text-gray-700">表示方法</label>
+                                <div className="flex items-center gap-6">
+                                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="displayType"
+                                            value="ticker"
+                                            checked={announcement.displayType === "ticker"}
+                                            onChange={() => setAnnouncement({ ...announcement, displayType: "ticker" })}
+                                            className="h-4 w-4 accent-blue-500"
+                                        />
+                                        電光掲示板
+                                    </label>
+                                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="displayType"
+                                            value="popup"
+                                            checked={announcement.displayType === "popup"}
+                                            onChange={() => setAnnouncement({ ...announcement, displayType: "popup" })}
+                                            className="h-4 w-4 accent-blue-500"
+                                        />
+                                        ポップアップ
+                                    </label>
+                                </div>
+                            </div>
+                            {announcement.displayType === "popup" && (
+                                <div className="mb-4">
+                                    <label className={labelClass}>タイトル</label>
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        value={announcement.title ?? ""}
+                                        onChange={(e) => setAnnouncement({ ...announcement, title: e.target.value })}
+                                        placeholder="例：MFA認証導入のお知らせ"
+                                    />
+                                </div>
+                            )}                            
                             <div className="mb-2">
                                 <label className={labelClass}>お知らせ内容</label>
                                 <textarea

@@ -85,10 +85,11 @@ export default function WardArea({
 }: Props) {
   const [isHeaderExpanded, setIsHeaderExpanded] = useState(false)
   const [isAnnouncementOpen, setIsAnnouncementOpen] = useState(false)
-
+  const tickerAnnouncements = activeAnnouncements.filter(
+        announcement => announcement.displayType === "ticker"
+  )
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-[#0f172a] p-2 sm:px-3 sm:py-2 select-none">
-      {/* ─── 1. エリアヘッダー ＆ ツールバー ─── */}
+    <div className="relative z-[60] h-full flex flex-col bg-[#0f172a] p-2 sm:px-3 sm:py-2 select-none">      {/* ─── 1. エリアヘッダー ＆ ツールバー ─── */}
       <div className="flex-shrink-0 border-b border-slate-800 pb-1.5 mb-1.5 sm:pb-1.5 sm:mb-2 transition-all">
         {/* 1行目：タイトル ＋ スマホ用アナウンスボタン ＋ スマホ用▼詳細ボタン ＋ PC用更新日時・お知らせ ＋ 機器残数 ＋ ズーム */}
         <div className="flex items-center justify-between gap-2">
@@ -123,12 +124,12 @@ export default function WardArea({
             </span>
 
             {/* PC表示：お知らせティッカー（スクロール幅を最大化） */}
- {activeAnnouncements.length > 0 && (
+ {tickerAnnouncements.length > 0 && (
     <div className="hidden sm:block flex-1 ml-2.5 min-w-0 overflow-hidden">
       <div className="px-2.5 py-0.5 rounded-md bg-amber-950/50 border border-amber-700/80 text-amber-200 text-[11px] overflow-hidden">
         <div className={styles.announcementTicker}>
           <span className="font-bold text-amber-300">【お知らせ】📢</span>{" "}
-          {activeAnnouncements.map(a => a.message).join("　◆　")}
+          {tickerAnnouncements.map(a => a.message).join("　◆　")}
         </div>
       </div>
     </div>
@@ -224,13 +225,13 @@ export default function WardArea({
 
 
         {/* スマホ表示時：お知らせアコーディオン展開部（案A） */}
-        {isAnnouncementOpen && activeAnnouncements.length > 0 && (
+        {isAnnouncementOpen && tickerAnnouncements.length > 0 && (
           <div className="sm:hidden mt-2 p-2.5 rounded-lg bg-amber-950/90 border border-amber-700/80 text-amber-100 text-xs shadow-lg space-y-2 animate-in fade-in duration-150">
             <div className="flex items-center justify-between border-b border-amber-800/80 pb-1 text-[11px] font-bold text-amber-300">
               <span className="flex items-center gap-1">
                 <span>📢</span>
                 <span>運営からのお知らせ</span>
-                <span className="font-mono text-[10px] text-amber-400">({activeAnnouncements.length}件)</span>
+                <span className="font-mono text-[10px] text-amber-400">({tickerAnnouncements.length}件)</span>
               </span>
               <button
                 type="button"
@@ -242,7 +243,7 @@ export default function WardArea({
               </button>
             </div>
             <div className="max-h-48 overflow-y-auto space-y-1.5 divide-y divide-amber-900/60">
-              {activeAnnouncements.map((a, idx) => (
+              {tickerAnnouncements.map((a, idx) => (
                 <div key={idx} className="pt-1.5 first:pt-0 text-[11px] leading-relaxed text-amber-100">
                   <div className="flex items-start gap-1">
                     <span className="text-amber-400 shrink-0 font-bold">•</span>

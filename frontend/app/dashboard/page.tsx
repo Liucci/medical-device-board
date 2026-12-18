@@ -2,20 +2,26 @@
 import { useEffect, useState, useRef, useMemo } from "react"
 import { getDashboardCache, setDashboardCache, hasDashboardCache, clearDashboardCache, getNeedsRefreshTodayInspections, flagNeedsRefreshTodayInspections } from "../utils/dashboardCache"
 import { initDashboard } from "../dashboard/initDashboard"
+//css
 import styles from "../page.module.css"
+//area
 import StockAreas from "../components/StockArea"
 import WardArea from "../components/WardArea"
 import ButtonPanel from "../components/ButtonPanel"
 import DragLayer from "../components/DragLayer"
+//modal
 import RoomModal from "../components/modals/RoomModal"
 import RoomToRoomModal from "../components/modals/RoomToRoomModal"
 import StockInfoModal from "../components/modals/StockInfoModal"
 import RoomDeviceInfoModal from "../components/modals/RoomDeviceInfoModal"
 import WardInfoModal from "../components/modals/WardInfoModal"
+import AnnouncementPopupModal from "../components/modals/AnnouncementPopupModal"
+//types
 import { CurrentUser } from "../types/userTypes"
 import { WardType, UpdateWardInfoType } from "../types/wardTypes"
 import { Device, StockLastUpdatedResponse, WardLastUpdatedResponse } from "../types/deviceTypes"
 import { TodayInspectionFrontType } from "../types/inspectionTypes/inspectionTypes" 
+//mapper
 import { normalizeDevice, toDBDevice } from "../mapper/deviceMapper"
 import { normalizeRoom } from "../mapper/roomsMapper"
 import { normalizeWard } from "../mapper/wardsMapper"
@@ -31,11 +37,13 @@ import { normalizeWardInfection } from "../mapper/wardInfectionMapper"
 import { normalizeActiveAnnouncement } from "../mapper/announcementMapper"
 import { normalizeInspectionType } from "../mapper/inspectionMapper/inspectionTypeMapper"
 import { normalizeTodayInspection } from "../mapper/inspectionMapper/inspectionMapper"
+
 import { checkWardWarning } from "../utils/checkWardWarning"
 import { useRouter } from "next/navigation"
 import { logoutFromBackend } from "../api/auth/logout"
 import { startAutoLogout, stopAutoLogout } from "../contexts/autoLogout"
 import { supabase } from "../lib/supabase"
+//API
 import { getDevicesFromApi } from "../api/devices/fetchDevices"
 import { moveStockToRoomTransaction } from "../api/transactions/devices/moveStockToRoomTransaction"
 import { moveStockToStockTransaction } from "../api/transactions/devices/moveStockToStockTransaction"
@@ -148,6 +156,12 @@ export default function Page() {
 
   const [activeAnnouncements, setActiveAnnouncements] = useState<ActiveAnnouncementFrontType[]>([])
   const [hospitalSettings, setHospitalSettings] = useState<HospitalSettingsType | null>(null)
+  const [closedPopupIds, setClosedPopupIds] = useState<number[]>([])
+  //popup用
+  const popupAnnouncements = activeAnnouncements.filter(
+              announcement => announcement.displayType === "popup"
+                && !closedPopupIds.includes(announcement.id)
+  )
   const confirmModal = useConfirmModal()
 
   //直近の更新した日時データをDBから取得して各エリアの更新日時データstateに格納する関数
@@ -1405,6 +1419,14 @@ export default function Page() {
           confirmVariant={confirmModal.confirmVariant}
           confirmText={confirmModal.confirmText}
           cancelText={confirmModal.cancelText}
+        />
+        <AnnouncementPopupModal
+          announcements={popupAnnouncements}
+          onClose={() => setClosedPopupIds(
+            activeAnnouncements
+              .filter(announcement => announcement.displayType === "popup")
+              .map(announcement => announcement.id)
+          )}
         />
       </div>
       <LoadingOverlay

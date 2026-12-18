@@ -1759,7 +1759,6 @@ async def move_room_to_room_new_patient_route(
 
 @app.get("/area-last-updated", response_model=AreaLastUpdatedResponse)
 def fetch_area_last_updated_route(session: BackendSession = Depends(get_current_session)):
-    print("fetch_area_last_updated_route")
 
     area_last_updated = fetch_area_last_updated(
                                                 client=session.client, 

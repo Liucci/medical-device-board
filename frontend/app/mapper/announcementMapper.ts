@@ -19,6 +19,8 @@ export const normalizeAnnouncement = (
                             id: announcement.id,
                             hospitalIds: announcement.hospital_ids,
                             message: announcement.message,
+                            title: announcement.title,
+                            displayType: announcement.display_type,
                             startAt: announcement.start_at,
                             endAt: announcement.end_at,
                             isActive: announcement.is_active,
@@ -34,6 +36,8 @@ export function normalizeActiveAnnouncement(
     return {
         id: announcement.id,
         message: announcement.message,
+        title: announcement.title,
+        displayType: announcement.display_type,
         startAt: announcement.start_at,
         endAt: announcement.end_at
     }
@@ -44,6 +48,8 @@ export const toCreateAnnouncementRequest = (
                             ): CreateAnnouncementBackType => ({
                                 hospital_ids: announcement.hospitalIds,
                                 message: announcement.message,
+                                title: announcement.title,
+                                display_type: announcement.displayType,
                                 start_at: announcement.startAt,
                                 end_at: announcement.endAt
 })
@@ -54,6 +60,8 @@ export const toUpdateAnnouncementRequest = (
                                 id: announcement.id,
                                 hospital_ids: announcement.hospitalIds,
                                 message: announcement.message,
+                                title: announcement.title,
+                                display_type: announcement.displayType,
                                 start_at: announcement.startAt,
                                 end_at: announcement.endAt,
                                 is_active: announcement.isActive
@@ -64,6 +72,8 @@ export const toCreateAnnouncementCRUDRequest = (
                     announcement: CreateAnnouncementCRUDFrontType
                                 ): CreateAnnouncementCRUDBackType => ({
                                     message: announcement.message,
+                                    title: announcement.title,
+                                    display_type: announcement.displayType,
                                     start_at: announcement.startAt,
                                     end_at: announcement.endAt
 })
@@ -73,6 +83,8 @@ export const toUpdateAnnouncementCRUDRequest = (
                             ): UpdateAnnouncementCRUDBackType => ({
                                 id: announcement.id,
                                 message: announcement.message,
+                                title: announcement.title,
+                                display_type: announcement.displayType,
                                 start_at: announcement.startAt,
                                 end_at: announcement.endAt,
                                 is_active: announcement.isActive

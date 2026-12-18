@@ -21,6 +21,8 @@ def create_announcement_transaction(
                                     client, 
                                     AddAnnouncementCRUDRequest(
                                         message=request.message,
+                                        title=request.title,
+                                        display_type=request.display_type,
                                         start_at=request.start_at,
                                         end_at=request.end_at
                                     )

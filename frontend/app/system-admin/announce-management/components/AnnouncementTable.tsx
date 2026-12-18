@@ -37,6 +37,7 @@ export default function AnnouncementTable({
                         <th className="border-b border-white/10 px-3 py-3 font-semibold">開始日時</th>
                         <th className="border-b border-white/10 px-3 py-3 font-semibold">終了日時</th>
                         <th className="border-b border-white/10 px-3 py-3 font-semibold">状態</th>
+                        <th className="border-b border-white/10 px-3 py-3 font-semibold">表示方法</th>
                         <th className="border-b border-white/10 px-3 py-3 text-left font-semibold">内容</th>
                     </tr>
                 </thead>
@@ -74,6 +75,9 @@ export default function AnnouncementTable({
                                     {announcement.isActive ? "表示中" : "停止"}
                                 </span>
                             </td>
+                            <td className="px-3 py-3 text-center">
+                                {announcement.displayType === "popup" ? "ポップアップ" : "電光掲示板"}
+                            </td>
                             <td className="max-w-[400px] whitespace-pre-wrap break-words px-3 py-3">
                                 {announcement.message}
                             </td>
@@ -81,7 +85,7 @@ export default function AnnouncementTable({
                     ))}
                     {announcements.length === 0 && (
                         <tr>
-                            <td colSpan={6} className="px-4 py-12 text-center text-sm text-[#8e9dbc]">
+                            <td colSpan={7} className="px-4 py-12 text-center text-sm text-[#8e9dbc]">
                                 該当するお知らせがありません
                             </td>
                         </tr>

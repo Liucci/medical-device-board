@@ -13,6 +13,8 @@ def update_announcement_transaction(
                         UpdateAnnouncementCRUDRequest(
                                                         id=request.id,
                                                         message=request.message,
+                                                        title=request.title,
+                                                        display_type=request.display_type,
                                                         start_at=request.start_at,
                                                         end_at=request.end_at,
                                                         is_active=request.is_active

@@ -107,16 +107,19 @@ def fetch_same_inspection_checklists(
 ):
     print("fetch_same_inspection_checklists")
 
-    response = (
+    query = (
         client
         .table("inspection_checklists")
         .select("*")
         .eq("hospital_id", hospital_id)
         .eq("inspection_type_id", inspection_type_id)
         .eq("device_type_id", device_type_id)
-        .eq("device_model_id", device_model_id)
         .eq("name", name)
-        .execute()
     )
+    if device_model_id is None:
+        query = query.is_("device_model_id", "null")
+    else:
+        query = query.eq("device_model_id", device_model_id)
+    response = query.execute()
 
     return response.data
