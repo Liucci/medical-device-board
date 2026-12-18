@@ -28,6 +28,8 @@ export default function UpdateAnnouncementModal({
         id: 0,
         hospitalIds: [],
         message: "",
+        title: "",
+        displayType: "ticker",
         startAt: "",
         endAt: "",
         isActive: true
@@ -53,6 +55,8 @@ export default function UpdateAnnouncementModal({
             id: announcement.id,
             hospitalIds: [...announcement.hospitalIds],
             message: announcement.message,
+            title: announcement.title ?? "",
+            displayType: announcement.displayType,
             startAt: toDateTimeLocal(announcement.startAt),
             endAt: toDateTimeLocal(announcement.endAt),
             isActive: announcement.isActive
@@ -106,6 +110,46 @@ export default function UpdateAnnouncementModal({
                                     setSelectedHospitalIds={(hospitalIds: string[]) => setEditAnnouncement({ ...editAnnouncement, hospitalIds })}
                                 />
                             </div>
+                            <div className="mb-4">
+                                <label className="mb-2 block text-sm font-semibold text-gray-700">表示方法</label>
+                                <div className="flex items-center gap-6">
+                                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="displayType"
+                                            value="ticker"
+                                            checked={editAnnouncement.displayType === "ticker"}
+                                            onChange={() => setEditAnnouncement({ ...editAnnouncement, displayType: "ticker" })}
+                                            className="h-4 w-4 accent-blue-500"
+                                        />
+                                        電光掲示板
+                                    </label>
+                                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="displayType"
+                                            value="popup"
+                                            checked={editAnnouncement.displayType === "popup"}
+                                            onChange={() => setEditAnnouncement({ ...editAnnouncement, displayType: "popup" })}
+                                            className="h-4 w-4 accent-blue-500"
+                                        />
+                                        ポップアップ
+                                    </label>
+                                </div>
+                            </div>
+                            {editAnnouncement.displayType === "popup" && (
+                                <div className="mb-4">
+                                    <label className={labelClass}>タイトル</label>
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        value={editAnnouncement.title ?? ""}
+                                        onChange={(e) => setEditAnnouncement({ ...editAnnouncement, title: e.target.value })}
+                                        placeholder="例：MFA認証導入のお知らせ"
+                                    />
+                                </div>
+                            )}
+
                             <div className="mb-4">
                                 <label className={labelClass}>お知らせ内容</label>
                                 <textarea

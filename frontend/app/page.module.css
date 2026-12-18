@@ -18,7 +18,10 @@
 
   border: none;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
+  z-index: 10;
+  min-height: 0;
   user-select: none;
 }
 

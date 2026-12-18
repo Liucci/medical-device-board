@@ -18,6 +18,8 @@ def fetch_active_announcements(
                     .select("""
                                 id,
                                 message,
+                                title,
+                                display_type,
                                 start_at,
                                 end_at,
                                 announcement_hospitals!inner(hospital_id)
@@ -37,6 +39,8 @@ def fetch_active_announcements(
                 FetchActiveAnnouncementsResponse(
                                                     id=row["id"],
                                                     message=row["message"],
+                                                    title=row["title"],
+                                                    display_type=row["display_type"],
                                                     start_at=row["start_at"],
                                                     end_at=row["end_at"]
                                                 )

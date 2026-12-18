@@ -1,11 +1,9 @@
-// =========================
-// Response
-// =========================
-
 export type AnnouncementFrontType = {
     id: number
     hospitalIds: string[]
     message: string
+    title: string | null
+    displayType: string
     startAt: string
     endAt: string
     isActive: boolean
@@ -17,6 +15,8 @@ export type AnnouncementBackType = {
     id: number
     hospital_ids: string[]
     message: string
+    title: string | null
+    display_type: string
     start_at: string
     end_at: string
     is_active: boolean
@@ -24,13 +24,11 @@ export type AnnouncementBackType = {
     updated_at: string
 }
 
-// =========================
-// API
-// =========================
-
 export type CreateAnnouncementFrontType = {
     hospitalIds: string[]
     message: string
+    title: string | null
+    displayType: string
     startAt: string
     endAt: string
 }
@@ -38,6 +36,8 @@ export type CreateAnnouncementFrontType = {
 export type CreateAnnouncementBackType = {
     hospital_ids: string[]
     message: string
+    title: string | null
+    display_type: string
     start_at: string
     end_at: string
 }
@@ -46,6 +46,8 @@ export type UpdateAnnouncementFrontType = {
     id: number
     hospitalIds: string[]
     message: string
+    title: string | null
+    displayType: string
     startAt: string
     endAt: string
     isActive: boolean
@@ -55,23 +57,25 @@ export type UpdateAnnouncementBackType = {
     id: number
     hospital_ids: string[]
     message: string
+    title: string | null
+    display_type: string
     start_at: string
     end_at: string
     is_active: boolean
 }
 
-// =========================
-// CRUD
-// =========================
-
 export type CreateAnnouncementCRUDFrontType = {
     message: string
+    title: string | null
+    displayType: string
     startAt: string
     endAt: string
 }
 
 export type CreateAnnouncementCRUDBackType = {
     message: string
+    title: string | null
+    display_type: string
     start_at: string
     end_at: string
 }
@@ -79,6 +83,8 @@ export type CreateAnnouncementCRUDBackType = {
 export type UpdateAnnouncementCRUDFrontType = {
     id: number
     message: string
+    title: string | null
+    displayType: string
     startAt: string
     endAt: string
     isActive: boolean
@@ -87,6 +93,8 @@ export type UpdateAnnouncementCRUDFrontType = {
 export type UpdateAnnouncementCRUDBackType = {
     id: number
     message: string
+    title: string | null
+    display_type: string
     start_at: string
     end_at: string
     is_active: boolean
@@ -96,6 +104,8 @@ export type UpdateAnnouncementCRUDBackType = {
 export type ActiveAnnouncementFrontType = {
     id: number
     message: string
+    title: string | null
+    displayType: string
     startAt: string
     endAt: string
 }
@@ -103,6 +113,8 @@ export type ActiveAnnouncementFrontType = {
 export type ActiveAnnouncementBackType = {
     id: number
     message: string
+    title: string | null
+    display_type: string
     start_at: string
     end_at: string
 }
