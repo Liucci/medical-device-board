@@ -15,7 +15,7 @@ import { HospitalSettingsType } from "../../types/hospitalSettingTypes"
 import { TodayInspectionFrontType } from "../../types/inspectionTypes/inspectionTypes"
 import { Device } from "../../types/deviceTypes"
 import { MaintenanceTask, UpdateMaintenanceTaskDueAt, CancelMaintenanceTask, CompleteMaintenanceTask } from "../../types/taskTypes"
-import { Wrench, Trash2, AlertTriangle, CheckCircle2, Plus, Edit2, Activity, Stethoscope, User } from "lucide-react"
+import { Wrench, Trash2, AlertTriangle, CheckCircle2, Plus, Edit2, Activity, User } from "lucide-react"
 import { FaVirus } from "react-icons/fa"
 import CommonModal from "../common/CommonModal"
 import InputModal from "../common/InputModal"
@@ -334,8 +334,8 @@ export default function RoomDeviceInfoModal({
         }
       >
         <div className="h-full w-full bg-slate-50 p-3 sm:p-4">
-          <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="min-h-0 overflow-y-auto lg:col-span-7">
+          <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
+            <div className="order-2 min-h-0 lg:order-1 lg:col-span-6 lg:overflow-y-auto">
               <div className="space-y-4">
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="border-b border-slate-700 bg-slate-900 px-4 py-3 sm:px-5">
@@ -365,6 +365,18 @@ export default function RoomDeviceInfoModal({
                         {standby ? "待機中" : "通常稼働中"}
                       </div>
                     </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-5">
+                    <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${standby ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
+                      {standby ? "待機中" : "通常稼働中"}
+                    </span>
+                    {deviceTasks.some(task => task.isActive && !task.completedAt && new Date(task.dueAt) < new Date()) && (
+                      <span className="rounded-md border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">保守期限超過あり</span>
+                    )}
+                    {deviceTodayInspections.length === 0 && (
+                      <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">本日の点検未実施</span>
+                    )}
                   </div>
 
                   {(() => {
@@ -431,7 +443,6 @@ export default function RoomDeviceInfoModal({
                       onClick={handleInspection}
                       className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 text-sm font-bold text-white shadow-sm transition-all hover:bg-teal-800 active:scale-[0.99]"
                     >
-                      <Stethoscope className="h-4 w-4" />
                       点検チェックシートを開く
                     </button>
 
@@ -647,7 +658,7 @@ export default function RoomDeviceInfoModal({
               </div>
             </div>
 
-            <div className="min-h-0 overflow-y-auto lg:col-span-5">
+            <div className="order-1 min-h-0 lg:order-2 lg:col-span-6 lg:overflow-y-auto">
               <div className="space-y-4">
                 <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="flex items-center justify-between gap-4 p-4 sm:p-5">

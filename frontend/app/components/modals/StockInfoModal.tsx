@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { FaTrashAlt } from "react-icons/fa"
+import { Trash2, Plus, Edit2 } from "lucide-react"
 import { StockAreaType } from "../../types/stockTypes"
 import { DeviceTypeType } from "../../types/deviceTypeTypes"
 import { DeviceModelType } from "../../types/deviceModelTypes"
@@ -304,13 +304,13 @@ export default function StockInfoModal({
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-rose-800/70 bg-rose-950/70 text-rose-300 transition-colors hover:bg-rose-900"
             title="機器の削除"
           >
-            <FaTrashAlt size={14} />
+            <Trash2 className="h-3.5 w-3.5" />
           </button>
         }
       >
         <div className="h-full w-full bg-slate-50 p-3 sm:p-4">
-          <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="min-h-0 overflow-y-auto lg:col-span-7">
+          <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
+            <div className="order-2 min-h-0 lg:order-1 lg:col-span-6 lg:overflow-y-auto">
               <div className="space-y-4">
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="border-b border-slate-700 bg-slate-900 px-4 py-3 sm:px-5">
@@ -342,6 +342,21 @@ export default function StockInfoModal({
                     </div>
                   </div>
 
+                  <div className="flex flex-wrap gap-1.5 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-5">
+                    <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${selectedDevice.isUnderMaintenance ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
+                      {selectedDevice.isUnderMaintenance ? "保守中" : "通常状態"}
+                    </span>
+                    {rentalStatus && (
+                      <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${rentalStatus === "返却日超過" ? "border-rose-300 bg-rose-50 text-rose-700" : "border-amber-300 bg-amber-50 text-amber-800"}`}>{rentalStatus}</span>
+                    )}
+                    {deviceTasks.some(task => task.isActive && !task.completedAt && new Date(task.dueAt) < new Date()) && (
+                      <span className="rounded-md border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700">保守期限超過あり</span>
+                    )}
+                    {deviceTodayInspections.length === 0 && (
+                      <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">本日の点検未実施</span>
+                    )}
+                  </div>
+
                   {rentalStatus && (
                     <div className={`border-b px-4 py-3 sm:px-5 ${rentalStatus === "返却日超過" ? "border-rose-300 bg-rose-50" : "border-amber-300 bg-amber-50"}`}>
                       <div className="text-xs font-bold">
@@ -356,43 +371,40 @@ export default function StockInfoModal({
                     </div>
                   )}
 
-                  <div className="p-4 sm:p-5">
-                    <button
-                      type="button"
-                      onClick={handleInspection}
-                      className="h-12 w-full rounded-xl bg-teal-700 px-4 text-sm font-bold text-white transition-colors hover:bg-teal-800 active:scale-[0.99]"
-                    >
-                      点検チェックシートを開く
-                    </button>
-                  </div>
                 </section>
 
                 <section className="rounded-xl border border-teal-200 bg-white shadow-sm">
                   <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs font-bold tracking-wide text-slate-700">本日の点検</div>
-                        <div className="mt-0.5 text-[11px] text-slate-400">実施状況</div>
+                        <div className="text-xs font-bold tracking-wide text-slate-700">本日の始業・日常点検</div>
+                        <div className="mt-0.5 text-[11px] text-slate-400">本日の実施回数</div>
                       </div>
-                      <div className="text-sm font-bold text-teal-700">{deviceTodayInspections.length} 回</div>
+                      <div className="text-lg font-black text-teal-700">{deviceTodayInspections.length}<span className="ml-1 text-xs font-bold text-slate-500">回</span></div>
                     </div>
                   </div>
 
                   <div className="p-4 sm:p-5">
-                    {deviceTodayInspections.length === 0 ? (
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-400">
-                        本日はまだ点検を実施していません
-                      </div>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        {deviceTodayInspections.map((inspection, index) => (
-                          <span
-                            key={index}
-                            className="rounded-md border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800"
-                          >
-                            {new Date(inspection.createdAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                        ))}
+                    <button
+                      type="button"
+                      onClick={handleInspection}
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 text-sm font-bold text-white shadow-sm transition-all hover:bg-teal-800 active:scale-[0.99]"
+                    >
+                      点検チェックシートを開く
+                    </button>
+                    {deviceTodayInspections.length > 0 && (
+                      <div className="mt-3">
+                        <div className="mb-1.5 text-[11px] font-medium text-slate-400">実施時刻</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {deviceTodayInspections.map((inspection, index) => (
+                            <span
+                              key={index}
+                              className="rounded-md border border-teal-100 bg-teal-50 px-2.5 py-1 font-mono text-xs font-bold text-teal-800"
+                            >
+                              {new Date(inspection.createdAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -407,28 +419,30 @@ export default function StockInfoModal({
                     <div className="flex items-center justify-between gap-4 py-3">
                       <div className="min-w-0">
                         <div className="text-[11px] font-medium text-slate-400">ME管理番号</div>
-                        <div className="mt-0.5 truncate font-mono text-sm font-bold text-slate-900">{managementNumber || "情報なし"}</div>
+                        <div className="mt-0.5 truncate font-mono text-sm font-bold text-slate-900">{managementNumber || "未登録"}</div>
                       </div>
                       <button
                         type="button"
                         onClick={handleManagementNumber}
-                        className="h-8 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100"
+                        title="変更"
                       >
-                        変更
+                        <Edit2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
                     <div className="flex items-center justify-between gap-4 py-3">
                       <div className="min-w-0">
-                        <div className="text-[11px] font-medium text-slate-400">シリアル番号</div>
-                        <div className="mt-0.5 truncate font-mono text-sm font-bold text-slate-900">{serialNumber || "情報なし"}</div>
+                        <div className="text-[11px] font-medium text-slate-400">シリアル番号（S/N）</div>
+                        <div className="mt-0.5 truncate font-mono text-sm font-bold text-slate-900">{serialNumber || "未登録"}</div>
                       </div>
                       <button
                         type="button"
                         onClick={handleSerialNumber}
-                        className="h-8 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100"
+                        title="変更"
                       >
-                        変更
+                        <Edit2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
@@ -436,47 +450,50 @@ export default function StockInfoModal({
                       <>
                         <div className="flex items-center justify-between gap-4 py-3">
                           <div className="min-w-0">
-                            <div className="text-[11px] font-medium text-slate-400">貸与開始日</div>
-                            <div className="mt-0.5 text-sm font-bold text-slate-900">{rentalStartDate || "情報なし"}</div>
+                            <div className="text-[11px] font-medium text-slate-400">貸与・返却期間（開始）</div>
+                            <div className="mt-0.5 text-sm font-bold text-slate-900">{rentalStartDate || "未登録"}</div>
                           </div>
                           <button
                             type="button"
                             onClick={handleRentalStartDate}
-                            className="h-8 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100"
-                          >
-                            変更
-                          </button>
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100"
+                        title="変更"
+                      >
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </button>
                         </div>
 
                         <div className="flex items-center justify-between gap-4 py-3">
                           <div className="min-w-0">
-                            <div className="text-[11px] font-medium text-slate-400">返却日</div>
+                            <div className="text-[11px] font-medium text-slate-400">貸与・返却期間（返却）</div>
                             <div className={`mt-0.5 text-sm font-bold ${rentalStatus === "返却日超過" ? "text-rose-700" : rentalStatus ? "text-amber-700" : "text-slate-900"}`}>
-                              {rentalEndDate || "情報なし"}
+                              {rentalEndDate || "未登録"}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={handleRentalEndDate}
-                            className="h-8 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100"
-                          >
-                            変更
-                          </button>
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100"
+                        title="変更"
+                      >
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </button>
                         </div>
                       </>
                     )}
 
                     <div className="flex items-center justify-between gap-4 py-3">
                       <div className="min-w-0">
-                        <div className="text-[11px] font-medium text-slate-400">備考</div>
-                        <div className="mt-0.5 break-words text-sm font-bold text-slate-900">{note || "情報なし"}</div>
+                        <div className="text-[11px] font-medium text-slate-400">特記事項・備考</div>
+                        <div className="mt-0.5 break-words text-sm font-bold text-slate-900">{note || "特記事項なし"}</div>
                       </div>
                       <button
                         type="button"
                         onClick={handleNote}
-                        className="h-8 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100"
+                        title="変更"
                       >
-                        変更
+                        <Edit2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -484,13 +501,13 @@ export default function StockInfoModal({
               </div>
             </div>
 
-            <div className="min-h-0 overflow-y-auto lg:col-span-5">
+            <div className="order-1 min-h-0 lg:order-2 lg:col-span-6 lg:overflow-y-auto">
               <div className="space-y-4">
                 <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs font-bold tracking-wide text-slate-700">保守</div>
+                        <div className="text-xs font-bold tracking-wide text-slate-700">機器稼働ステータス</div>
                         <div className="mt-0.5 text-[11px] text-slate-400">現在の保守状態</div>
                       </div>
                       <button
@@ -523,26 +540,24 @@ export default function StockInfoModal({
                   <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs font-bold tracking-wide text-slate-700">メンテナンス</div>
+                        <div className="text-xs font-bold tracking-wide text-slate-700">定期保守</div>
                         <div className="mt-0.5 text-[11px] text-slate-400">登録されているメンテナンスタスク</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setIsAddMaintenanceTaskModalOpen(true)}
-                        className="flex h-8 items-center rounded-lg bg-teal-700 px-3 text-xs font-bold text-white transition-colors hover:bg-teal-800"
+                        className="flex h-8 items-center gap-1 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition-colors hover:bg-slate-800"
                       >
-                        ＋ タスク追加
+                        <Plus className="h-3.5 w-3.5" />
+                        追加
                       </button>
                     </div>
                   </div>
 
                   <div className="space-y-2 p-4 sm:p-5">
                     {deviceTasks.length === 0 && (
-                      <div className="flex min-h-[160px] items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50">
-                        <div className="text-center">
-                          <div className="text-sm font-bold text-slate-500">タスクなし</div>
-                          <div className="mt-1 text-xs text-slate-400">登録されているメンテナンスタスクはありません</div>
-                        </div>
+                      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-400">
+                        登録タスクはありません
                       </div>
                     )}
 
