@@ -22,6 +22,10 @@
 │    │   ├─ fetch_active_announcements/py
 │    │   ├─ fetch_announcements.py
 │    │   └─ update_announcement.py
+│    ├─ area_last_updated/
+│    │   ├─ add_area_last_updated.py
+│    │   ├─ fetch_area_last_updated/py
+│    │   └─ update_area_last_updated.py
 │    ├─ auth/
 │    │   ├─ fetch_current_user.py
 │    │   ├─ get_auth_user_id/py
@@ -29,7 +33,10 @@
 │    │   ├─ refresh_token.py
 │    │   └─ register_auth_user.py
 │    ├─ common/
-│    │   └─ supabase_client.py
+│    │   ├─ get_auth_client_for_login/py
+│    │   ├─ get_ip_and_user_agent.py
+│    │   ├─ supabase_admin_provider.py
+│    │   └─ supabase_auth_provider.py
 │    ├─ devices/
 │    │   ├─ add_devices.py
 │    │   ├─ delete_device.py
@@ -46,6 +53,16 @@
 │    │   ├─ update_management_number.py
 │    │   ├─ update_note.py
 │    │   └─ update_serial_number.py
+│    ├─ device_models/
+│    │   ├─ add_device_model/py
+│    │   ├─ delete_device_models.py
+│    │   ├─ fetch_device_models.py
+│    │   └─ update_device_model.py
+│    ├─ device_types/
+│    │   ├─ add_device_type/py
+│    │   ├─ delete_device_type.py
+│    │   ├─ fetch_device_type.py
+│    │   └─ update_device_type.py
 │    ├─ exists/
 │    │   ├─ exists_devices_in_rooms.py
 │    │   ├─ exists_devices_in_stock_areas/py
@@ -130,10 +147,21 @@
 │    │   ├─ send_invite_mail.py
 │    │   └─ send_invite_mail.py
 │    ├─ maintenance_types/
+│    │   ├─ add_otp.py
+│    │   ├─ consume_otp.py
+│    │   ├─ fetch_active_otp.py
+│    │   └─ rename_maintenance_types.py
+│    ├─ mfa/
 │    │   ├─ add_maintenance_types.py
 │    │   ├─ delete_maintenance_types.py
 │    │   ├─ fetch_maintenance_types.py
-│    │   └─ rename_maintenance_types.py
+│    │   ├─ fetch_latest_otp.py
+│    │   ├─ generate_otp.py
+│    │   ├─ hash_otp.py
+│    │   ├─ invalidate_otp.py
+│    │   ├─ send_mfa_otp_mail.py
+│    │   ├─ update_otp_lock.py
+│    │   └─ update_otp_try_count.py
 │    ├─ password_reset/
 │    │   ├─ __pycache__/
 │    │   ├─ create_password_reset_code.py
@@ -295,6 +323,11 @@
 │    │   │   ├─create_maintenance_type_transaction.py
 │    │   │   ├─delete_maintenance_type_transaction.py
 │    │   │   └─update_maintenance_type_transaction.py
+│    │   ├─ mfa
+│    │   │   ├─ create_otp_transaction.py
+│    │   │   ├─ resend_otp_transaction.py
+│    │   │   ├─ verify_otp_transaction.py
+│    │   │   └─ verify_supa_auth_transaction.py
 │    │   ├─ password_reset/
 │    │   │   ├─ create_password_reset_request_transaction.py
 │    │   │   ├─ init_password_reset_page_transaction.py
@@ -335,8 +368,8 @@
 │    │   │    ├─create_stock_area_transaction.py
 │    │   │    ├─delete_stock_area_transaction.py
 │    │   │    └─update_stock_area_transaction.py
-│    │   └─ fetch_init_dashboard.py
-│    └─ requirements.txt
+│    │   
+│    
 ├─ database/
 │   ├─ supabase/
 │   │   ├─ migrations/
@@ -584,6 +617,9 @@
 │       │   │   │   ├─ InspectionResultDetailModal.tsx
 │       │   │   │   ├─ InspectionResultListModal.tsx
 │       │   │   │   └─ SortableInspectionItemCategory.tsx
+│       │   │   ├─ MfaOtpModal.tsx
+│       │   │   ├─ UserLoginHistoryModal.tsx
+│       │   │   ├─ AnnouncementPopupModal.tsx
 │       │   │   ├─ AccountInfoModal.tsx
 │       │   │   ├─ AddMaintenanceTaskModal.tsx
 │       │   │   ├─ DemoAccountApplicationModal.tsx
@@ -745,6 +781,8 @@
 │       │   │   ├─ inspectionResultTypes.ts
 │       │   │   ├─ inspectionTypes.ts
 │       │   │   └─ inspectionTypeTypes.ts
+│       │   ├─ apiError.ts
+│       │   ├─ authTypes.ts
 │       │   ├─ accountEditTypes.ts
 │       │   ├─ announcementTypes.ts
 │       │   ├─ deviceModelTypes.ts
